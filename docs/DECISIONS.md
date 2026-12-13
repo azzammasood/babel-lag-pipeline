@@ -2,6 +2,17 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-016 (2026-12-13) Publish chains itself
+- Measured: 2026-12-10..13 the watchdog cron itself fired about twice a day, so publish ran 2-4
+  times a day instead of 48 (e.g. no run 01:30-13:52 UTC on 2026-12-13). A cron backstop cannot
+  repair a scheduler that drops the backstop too.
+- Choice: a `next` job in `publish.yml` waits until 30 minutes after the run started, then
+  dispatches publish unless another is queued or running (`full` in the first half hour of UTC
+  00/06/12/18, ADR-014). Concurrency `publish` keeps one run at a time; duplicate chains collapse
+  because a chain only dispatches when nothing else is queued. Cron and watchdog stay as
+  backstops; cancelling a run or unsetting `BABEL_SCHEDULES` ends the chain.
+- Cost: an idle runner during the wait; standard runners are free for public repos ($0).
+
 ## ADR-015 (2026-11-17) Publish watchdog; weekly report wired into publish
 - Measured: the half-hourly publish cron fired 3 times in 24 h (2026-11-16/17); GitHub drops
   scheduled runs under load. With runs that sparse, the ADR-014 `full` slot (first half hour of

@@ -140,3 +140,33 @@ jobs:
       - name: Failure issue
         if: failure()
         run: bash .github/scripts/failure-issue.sh
+
+  # ADR-016: GitHub drops most scheduled runs here, so each run dispatches the next one about
+  # 30 minutes after it started. The cron and the watchdog stay as backstops for a broken chain.
+  # Cancelling a run (or BABEL_SCHEDULES != true) ends the chain.
+  next:
+    needs: publish
+    if: ${{ !cancelled() && vars.BABEL_SCHEDULES == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: write  # dispatch publish
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Wait, then dispatch the next publish
+        run: |
+          set -euo pipefail
+          started=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          wait=$(( $(date -u -d "$started" +%s) + 1800 - $(date -u +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "sleeping ${wait} s"; sleep "$wait"; fi
+          busy=$(gh run list -w publish -L 20 --json status,databaseId \
+            --jq "[.[] | select(.status != \"completed\" and .databaseId != $RUN_ID)] | length")
+          if [ "$busy" -gt 0 ]; then echo "another publish is queued or running"; exit 0; fi
+          # ADR-014: ask for full in the first half hour of UTC 00/06/12/18 only.
+          if [ $(( 10#$(date -u +%H) % 6 )) -eq 0 ] && [ $(( 10#$(date -u +%M) )) -lt 30 ]; then
+            want=full; else want=free; fi
+          gh workflow run publish.yml -f want="$want"
+          echo "dispatched publish (want=$want)"
