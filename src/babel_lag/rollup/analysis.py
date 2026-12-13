@@ -25,7 +25,7 @@ def update_lag(out: Path = DATA / "backfill" / "gold") -> int:
         if not delta.exists(name):
             raise RuntimeError(f"{name} missing: run `babel lake rollup --dumps` first")
         con.register(name, delta.dataset(name))
-    table = con.execute(SQL.read_text("utf-8")).to_arrow_table()
+    table = con.sql(SQL.read_text("utf-8")).to_arrow_table()
     con.close()
     delta._write("gold_update_lag", table)
     out.mkdir(parents=True, exist_ok=True)

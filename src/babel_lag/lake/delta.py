@@ -232,7 +232,7 @@ def _keep_old_windows(new: pa.Table) -> pa.Table:
     con.execute("SET TimeZone = 'UTC'")
     con.register("new_t", new)
     con.register("old_t", read("gold_live_activity"))
-    out = con.execute(
+    out = con.sql(
         # The first new window may be cut by the bronze retention: the old copy of it wins.
         "WITH b AS (SELECT min(window_start) + INTERVAL 15 MINUTE AS edge FROM new_t) "
         "SELECT o.* FROM old_t o, b WHERE o.window_start < b.edge "

@@ -114,10 +114,23 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   for the owner). The fallback issue now closes itself on the next `full` run.
   `BABEL_EDITOR_SALT` set (.env and repo secret); OpenRouter key set.
 
+- 2026-12-13 Health check (4 weeks after close-out): local tests and lint green; publish
+  119/119 and site deploy green over the last ~200 runs; CI green. **Databricks `full` has not
+  run since 2026-11-15 15:43 UTC**: every Lakeflow update fails with RESOURCE_EXHAUSTED (cannot
+  create compute) and the SQL warehouse rejects `SELECT 1`, so the whole Free Edition workspace
+  is blocked (account side, not code). Publishes fall back to `free` correctly; issue #3 stays
+  open until a `full` run succeeds. Dependabot runs "fail" only because pydantic and dbt-core
+  upgrades are unresolvable (dbt pins); its grouped PRs #6 (actions) and #9 (13 Python bumps)
+  are green and mergeable. Fixed: DuckDB 2.0 deprecation (Arrow from a DB-API result made an
+  extra copy of every row) in backfill, lake/delta, rollup/analysis, stream/topics.
+
 ## Next
 - Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items
+- Databricks workspace blocked by RESOURCE_EXHAUSTED since 2026-11-15: check the Free Edition
+  usage page in the workspace UI (quota reset, or a suspended workspace). No code change helps.
+- Review and merge Dependabot PRs #6 and #9 (both green).
 - Rotate the Databricks token and the OpenRouter key (both were pasted in chat); set a $0
   credit limit on the OpenRouter key.
 - Compact Docker's virtual disk (admin). At project end: `uv run babel clean` (dry run), then

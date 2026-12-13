@@ -172,7 +172,7 @@ WHERE x.site IN (SELECT unnest(CAST(? AS VARCHAR[])))
 def parse_sitelinks(path: Path, sites: list[str]) -> Any:
     """Sitelinks of `sites` from the (gzipped) SQL dump, as an Arrow table (DuckDB parser)."""
     con = _con()
-    out = con.execute(SITELINKS_SQL, [path.as_posix(), sites]).to_arrow_table()
+    out = con.sql(SITELINKS_SQL, params=[path.as_posix(), sites]).to_arrow_table()
     con.close()
     return out
 

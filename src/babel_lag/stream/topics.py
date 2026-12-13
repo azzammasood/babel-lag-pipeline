@@ -134,7 +134,7 @@ def _spread(arts: list[tuple[str, str, datetime]], known: dict[tuple[str, str], 
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     con.register("a", t)
-    out = con.execute(
+    out = con.sql(
         "WITH f AS (SELECT item_id, min(created_at) AS first_created_at, "
         "count(DISTINCT wiki) AS languages FROM a GROUP BY item_id "
         "HAVING count(DISTINCT wiki) >= 2) "
