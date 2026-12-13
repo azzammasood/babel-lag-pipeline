@@ -14,6 +14,7 @@ Only public article titles and item ids are used; no editor data is involved.
 
 from __future__ import annotations
 
+import logging
 import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -26,6 +27,8 @@ import pyarrow.parquet as pq
 from babel_lag.lake import delta
 from babel_lag.paths import STATE
 from babel_lag.policy import load_policy, user_agent
+
+log = logging.getLogger(__name__)
 
 API = "https://www.wikidata.org/w/api.php"
 WINDOW = timedelta(hours=48)
@@ -62,16 +65,24 @@ def new_articles(now: datetime) -> list[tuple[str, str, datetime]]:
     return [(w, t, dt) for w, t, dt in rows]
 
 
+class ApiError(RuntimeError):
+    """The Wikidata API answered with an error body (its code is the message)."""
+
+
 def _lookup(client: httpx.Client, wiki: str, titles: list[str]) -> dict[str, int]:
     """title (underscored) -> numeric item id, for the titles that have an item."""
-    r = client.get(API, params={
+    # POST: 50 percent-encoded non-Latin titles overflow the URL limit (HTTP 414) as a GET.
+    r = client.post(API, data={
         "action": "wbgetentities", "sites": wiki, "titles": "|".join(t.replace("_", " ")
                                                                        for t in titles),
         "props": "sitelinks", "sitefilter": wiki, "format": "json", "maxlag": 5,
     })  # fmt: skip
     r.raise_for_status()
+    body = r.json()
+    if "error" in body:  # e.g. maxlag arrives as HTTP 200 with an error body
+        raise ApiError(body["error"].get("code", "unknown"))
     out = {}
-    for qid, ent in (r.json().get("entities") or {}).items():
+    for qid, ent in (body.get("entities") or {}).items():
         link = (ent.get("sitelinks") or {}).get(wiki)
         if qid.startswith("Q") and link:
             out[link["title"].replace(" ", "_")] = int(qid[1:])
@@ -92,15 +103,24 @@ def resolve(now: datetime | None = None, max_calls: int = 300) -> dict[str, int]
         if k is None or (k["item_id"] is None and now - k["checked_at"] >= RETRY):
             due.setdefault(wiki, []).append(title)
     rps = float(load_policy()["hosts"]["www.wikidata.org"]["requests_per_second"])
-    calls = 0
+    calls, failed = 0, 0
     with httpx.Client(headers={"User-Agent": user_agent()}, timeout=30) as client:
         for wiki, titles in sorted(due.items()):
             for i in range(0, len(titles), 50):
                 if calls >= max_calls:
                     break
                 batch = titles[i : i + 50]
-                found = _lookup(client, wiki, batch)
                 calls += 1
+                try:
+                    found = _lookup(client, wiki, batch)
+                except (httpx.HTTPStatusError, ApiError) as exc:
+                    # Leave the batch unmarked: it is retried next run. On maxlag, stop calling.
+                    failed += 1
+                    log.warning("wikidata lookup %s failed: %s", wiki, exc)
+                    if isinstance(exc, ApiError) and str(exc) == "maxlag":
+                        calls = max_calls
+                    time.sleep(1 / rps)
+                    continue
                 for t in batch:
                     known[(wiki, t)] = {"wiki": wiki, "page_title": t,
                                         "item_id": found.get(t), "checked_at": now}  # fmt: skip
@@ -110,7 +130,7 @@ def resolve(now: datetime | None = None, max_calls: int = 300) -> dict[str, int]
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(pa.Table.from_pylist(rows, STATE_SCHEMA), STATE_FILE)
     spread = _spread(arts, known)
-    return {"new_articles": len(arts), "api_calls": calls,
+    return {"new_articles": len(arts), "api_calls": calls, "failed_calls": failed,
             "resolved": sum(1 for r in rows if r["item_id"] is not None),
             "spreading_items": spread}  # fmt: skip
 
