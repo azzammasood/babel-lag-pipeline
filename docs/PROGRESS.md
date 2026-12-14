@@ -123,11 +123,22 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   upgrades are unresolvable (dbt pins); its grouped PRs #6 (actions) and #9 (13 Python bumps)
   were merged 2026-12-13 (CI green on main). Fixed: DuckDB 2.0 deprecation (Arrow from a DB-API result made an
   extra copy of every row) in backfill, lake/delta, rollup/analysis, stream/topics.
+- 2026-12-14 Live topics were skipped on many publishes from 2026-11-19 and on every sampled one
+  from 2026-11-30 (wbgetentities as a GET: 50 encoded non-Latin titles = HTTP 414/431). Now POST; an API error body (maxlag is HTTP 200)
+  no longer marks titles as having no item; maxlag waits Retry-After (4 tries), then the run stops
+  calling. Verified on run 49218747607: no 414, the stage completes, but Wikidata answered maxlag
+  (query-service lag 408-6,811 s, i.e. over maxlag=5 most of the time), so nothing resolved.
+- 2026-12-14 Publish cadence: GitHub dropped most crons (watchdog too); 14 h gaps on
+  2026-12-13/14. ADR-016: each publish dispatches the next one 30 min after it started. First
+  chain step (run 49218747607) waited, saw a cron run queued, and correctly did not dispatch.
 
 ## Next
 - Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items
+- Decide: live topics send `maxlag=5` on read-only wbgetentities, and Wikidata's query-service
+  lag (not the DB) keeps that over 5 most of the time, so items rarely resolve. Keep it strict,
+  or stop sending maxlag on these reads (1 rps, UA set; WDQS lag throttles edit bots)?
 - Databricks workspace blocked by RESOURCE_EXHAUSTED since 2026-11-15: check the Free Edition
   usage page in the workspace UI (quota reset, or a suspended workspace). No code change helps.
 
