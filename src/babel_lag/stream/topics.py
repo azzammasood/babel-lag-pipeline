@@ -65,6 +65,9 @@ def new_articles(now: datetime) -> list[tuple[str, str, datetime]]:
     return [(w, t, dt) for w, t, dt in rows]
 
 
+MAXLAG_TRIES = 4  # Wikidata lag spikes are short: wait Retry-After and try again, then give up
+
+
 class ApiError(RuntimeError):
     """The Wikidata API answered with an error body (its code is the message)."""
 
@@ -72,15 +75,21 @@ class ApiError(RuntimeError):
 def _lookup(client: httpx.Client, wiki: str, titles: list[str]) -> dict[str, int]:
     """title (underscored) -> numeric item id, for the titles that have an item."""
     # POST: 50 percent-encoded non-Latin titles overflow the URL limit (HTTP 414) as a GET.
-    r = client.post(API, data={
+    data = {
         "action": "wbgetentities", "sites": wiki, "titles": "|".join(t.replace("_", " ")
                                                                        for t in titles),
         "props": "sitelinks", "sitefilter": wiki, "format": "json", "maxlag": 5,
-    })  # fmt: skip
-    r.raise_for_status()
-    body = r.json()
-    if "error" in body:  # e.g. maxlag arrives as HTTP 200 with an error body
-        raise ApiError(body["error"].get("code", "unknown"))
+    }  # fmt: skip
+    for attempt in range(MAXLAG_TRIES):
+        r = client.post(API, data=data)
+        r.raise_for_status()
+        body = r.json()
+        err = (body.get("error") or {}).get("code")  # maxlag arrives as HTTP 200 + error body
+        if err != "maxlag" or attempt == MAXLAG_TRIES - 1:
+            break
+        time.sleep(min(float(r.headers.get("Retry-After", 5)), 30))  # wait as the API asks
+    if err:
+        raise ApiError(err)
     out = {}
     for qid, ent in (body.get("entities") or {}).items():
         link = (ent.get("sitelinks") or {}).get(wiki)
