@@ -36,7 +36,7 @@ jobs:
           /usr/bin/time -f 'bzip2_s=%e maxrss_kb=%M' bzip2 -dc /tmp/pv/day.bz2 | wc -l
           /usr/bin/time -f 'lbzip2_s=%e maxrss_kb=%M' lbzip2 -dc -n "$(nproc)" /tmp/pv/day.bz2 | wc -l
           rm -rf /tmp/pv
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
       - name: Databricks Volume path from Actions
