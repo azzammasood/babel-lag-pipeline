@@ -2,6 +2,14 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-017 (2026-12-18) No maxlag on read-only Wikidata lookups
+- Measured: wbgetentities with `maxlag=5` was refused on every live-topic call 2026-12-13/14.
+  The lag was Wikidata's query-service lag (408-6,811 s; type `wikibase-queryservice`), which
+  Wikidata folds into maxlag to slow edit bots; database lag was under 1 s.
+- Choice (owner, 2026-12-14): send no `maxlag` on these reads. Still 1 call per second, the
+  project User-Agent, at most 150 calls per run, POST bodies; any API error body or HTTP error
+  leaves the batch due for the next run. No other Wikimedia call changes.
+
 ## ADR-016 (2026-12-13) Publish chains itself
 - Measured: 2026-12-10..13 the watchdog cron itself fired about twice a day, so publish ran 2-4
   times a day instead of 48 (e.g. no run 01:30-13:52 UTC on 2026-12-13). A cron backstop cannot

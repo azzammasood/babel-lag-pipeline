@@ -3,8 +3,9 @@
 1. New articles from the live stream: `page-create` events in the article namespace, not bots, not
    redirects, on Wikipedias, in the last 48 hours of event time.
 2. Each (wiki, title) is resolved to its Wikidata item with `wbgetentities` (50 titles per call,
-   one call per second, `maxlag`, the project User-Agent; policy.yml). Items are often linked hours
-   after the article is created, so a miss is retried after 3 hours until the article is 48 h old.
+   one call per second, the project User-Agent; policy.yml; no `maxlag` on these reads, ADR-017).
+   Items are often linked hours after the article is created, so a miss is retried after 3 hours
+   until the article is 48 h old.
    The resolution state lives in data/state/live_items.parquet (carried by the publish cache).
 3. `gold_live_spread`: items that gained articles in 2+ languages in the window, with each
    language's creation time and its lag in hours after the first.
@@ -65,9 +66,6 @@ def new_articles(now: datetime) -> list[tuple[str, str, datetime]]:
     return [(w, t, dt) for w, t, dt in rows]
 
 
-MAXLAG_TRIES = 4  # Wikidata lag spikes are short: wait Retry-After and try again, then give up
-
-
 class ApiError(RuntimeError):
     """The Wikidata API answered with an error body (its code is the message)."""
 
@@ -75,20 +73,16 @@ class ApiError(RuntimeError):
 def _lookup(client: httpx.Client, wiki: str, titles: list[str]) -> dict[str, int]:
     """title (underscored) -> numeric item id, for the titles that have an item."""
     # POST: 50 percent-encoded non-Latin titles overflow the URL limit (HTTP 414) as a GET.
-    data = {
+    # No maxlag (ADR-017): these are reads, and Wikidata folds query-service lag into maxlag to
+    # slow edit bots, which kept every lookup refused. Rate and User-Agent still follow policy.yml.
+    r = client.post(API, data={
         "action": "wbgetentities", "sites": wiki, "titles": "|".join(t.replace("_", " ")
                                                                        for t in titles),
-        "props": "sitelinks", "sitefilter": wiki, "format": "json", "maxlag": 5,
-    }  # fmt: skip
-    for attempt in range(MAXLAG_TRIES):
-        r = client.post(API, data=data)
-        r.raise_for_status()
-        body = r.json()
-        err = (body.get("error") or {}).get("code")  # maxlag arrives as HTTP 200 + error body
-        if err != "maxlag" or attempt == MAXLAG_TRIES - 1:
-            break
-        time.sleep(min(float(r.headers.get("Retry-After", 5)), 30))  # wait as the API asks
-    if err:
+        "props": "sitelinks", "sitefilter": wiki, "format": "json",
+    })  # fmt: skip
+    r.raise_for_status()
+    body = r.json()
+    if err := (body.get("error") or {}).get("code"):  # API errors arrive as HTTP 200
         raise ApiError(err)
     out = {}
     for qid, ent in (body.get("entities") or {}).items():
@@ -123,11 +117,9 @@ def resolve(now: datetime | None = None, max_calls: int = 300) -> dict[str, int]
                 try:
                     found = _lookup(client, wiki, batch)
                 except (httpx.HTTPStatusError, ApiError) as exc:
-                    # Leave the batch unmarked: it is retried next run. On maxlag, stop calling.
+                    # Leave the batch unmarked: it is retried next run.
                     failed += 1
                     log.warning("wikidata lookup %s failed: %s", wiki, exc)
-                    if isinstance(exc, ApiError) and str(exc) == "maxlag":
-                        calls = max_calls
                     time.sleep(1 / rps)
                     continue
                 for t in batch:

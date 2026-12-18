@@ -132,13 +132,15 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   2026-12-13/14. ADR-016: each publish dispatches the next one 30 min after it started. First
   chain step (run 49218747607) waited, saw a cron run queued, and correctly did not dispatch.
 
+- 2026-12-18 Publish chain (ADR-016) holds: 198 runs 2026-12-14 05:00 to 12-18 04:49 UTC, 197
+  success (1 running), longest gap 32 min, median 30 min (was up to 14 h). Owner chose no
+  `maxlag` on the live-topic reads (ADR-017); a live 50-title bnwiki lookup resolved Q902 and
+  Q1354 in one POST.
+
 ## Next
 - Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items
-- Decide: live topics send `maxlag=5` on read-only wbgetentities, and Wikidata's query-service
-  lag (not the DB) keeps that over 5 most of the time, so items rarely resolve. Keep it strict,
-  or stop sending maxlag on these reads (1 rps, UA set; WDQS lag throttles edit bots)?
 - Databricks workspace blocked by RESOURCE_EXHAUSTED since 2026-11-15: check the Free Edition
   usage page in the workspace UI (quota reset, or a suspended workspace). No code change helps.
 

@@ -57,7 +57,7 @@ Fixed before looking at results:
 - New articles: live `page-create` events in the article namespace, not bots, not redirects, on
   the 365 Wikipedias, in the last 48 hours of event time.
 - Each is resolved to its Wikidata item (`wbgetentities`, 50 titles per call, 1 call per second,
-  `maxlag=5`, at most 150 calls per run). Items are often linked hours after an article appears,
+  POST, no `maxlag` on these reads (ADR-017), at most 150 calls per run). Items are often linked hours after an article appears,
   so a miss is retried every 3 hours while the article is in the window.
 - Published (`spreading.json`): items with new articles in 2 or more languages in the window, each
   language's creation time and its lag in hours after the first. An empty table is a valid
