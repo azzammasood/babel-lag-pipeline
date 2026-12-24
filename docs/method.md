@@ -70,7 +70,8 @@ Fixed before looking at results:
 - Duplicates dropped on the event id (earliest arrival). Late events: older than the per-stream
   watermark of earlier batches minus 600 s (ADR-011); counted apart.
 - 15-minute event-time windows: on-time events, bot events (`bot` flag), human article edits
-  (recentchange `edit`/`new` in namespace 0, not bots), new articles (page-create, namespace 0,
+  (recentchange `edit`/`new` in namespace 0, not bots: the `bot` flag, the `bot` group, or the
+  dumps' name rule `bot([^a-z]|$)`, applied at ingestion before the name is dropped), new articles (page-create, namespace 0,
   not bots, not redirects). Reverted edits are excluded from lag measures that use revisions
   (history `revision_is_identity_reverted`); the live layer has no revert signal yet.
 

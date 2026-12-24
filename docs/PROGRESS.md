@@ -136,6 +136,10 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   success (1 running), longest gap 32 min, median 30 min (was up to 14 h). Owner chose no
   `maxlag` on the live-topic reads (ADR-017); a live 50-title bnwiki lookup resolved Q902 and
   Q1354 in one POST.
+- 2026-12-24 Pushback review (docs/reviews/2026-12-24.md): live bot rule now flag + group + the
+  dumps' name rule; `engines[]` counts successful stages only; `spreading.json` window filled;
+  README and claims audit state that every publish since 2026-11-15 is `free` (Databricks
+  blocked) and the measured ADR-016 cadence. Tests and lint green.
 
 ## Next
 - Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.

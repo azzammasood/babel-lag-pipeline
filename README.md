@@ -29,7 +29,8 @@ descriptive User-Agent ([config/policy.yml](config/policy.yml)).
 - coverage lag is the gap to the topic's first article in the reference set: 20 languages in
   milestone 2, all 365 Wikipedias after the backfill. Every row says which.
 
-Bots are excluded by flag. The demand measure is a stated proxy: views elsewhere of topics a
+Bots are excluded by flag, bot group and the dumps' name rule; reverted edits are excluded
+where the history marks them (the live stream has no revert signal). The demand measure is a stated proxy: views elsewhere of topics a
 language lacks, not searches in that language.
 
 ## Privacy
@@ -52,6 +53,11 @@ language lacks, not searches in that language.
 | Observability | OpenTelemetry -> Prometheus -> Grafana | `pipeline_metrics.json` |
 | Orchestration | Databricks Jobs, Dagster asset graph | GitHub Actions (each publish dispatches the next about 30 minutes after it started; cron and a watchdog as backstops, since GitHub dropped most scheduled runs) |
 
+**Current state (2026-12-24):** every publish since 2026-11-15 15:43 UTC came from `free`. The
+Databricks Free Edition workspace rejects new compute (RESOURCE_EXHAUSTED), an account-side
+limit; each export says `fallback: true` with the reason, and issue #3 stays open until `full`
+runs again. The `full` evidence below is from 2026-11-12 to 2026-11-15.
+
 `babel profile check --run` probes `full` and falls back to `free` automatically. Every export
 records `produced_by` and any fallback. Parity: the CI parity test proves DuckDB and Spark give
 identical outputs on fixtures with late and duplicate events. On the real 20-language slice,
@@ -59,7 +65,8 @@ DuckDB and Databricks agreed on all 20 language rows.
 
 ## What produced the current data
 Each export (`site-data` pre-release) carries `produced_by.profile`, `fallback` and `run_id`.
-`pipeline_metrics.json` lists only engines that ran, with versions and last use.
+`pipeline_metrics.json` lists only engines that ran successfully, with versions and last
+successful use; a failed attempt is not listed as a use.
 
 Tools with evidence of real work:
 - **Run log:** `data/telemetry/runs.jsonl`.

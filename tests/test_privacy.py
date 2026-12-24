@@ -54,6 +54,10 @@ def test_sanitize_drops_personal_data(monkeypatch) -> None:
     article = sanitize({**RECENTCHANGE, "namespace": 0})
     assert article["title"] == "X"  # content titles survive: they are the topic, not the editor
     assert out["bot"] is True and out["rev_id"] == 3 and len(out["editor_hash"]) == 16
+    # unflagged bots: the dumps' name rule is applied before the name is dropped
+    named = sanitize({**RECENTCHANGE, "user": "InternetArchiveBot"})
+    assert named["bot"] is True and "InternetArchiveBot" not in json.dumps(named)
+    assert sanitize(RECENTCHANGE)["bot"] is False
 
 
 def test_no_personal_data_downstream(e2e) -> None:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from typing import Any
 
 KEEP_TOP = {
@@ -38,6 +39,18 @@ KEEP_TOP = {
 }
 KEEP_META = {"id", "dt", "stream", "domain", "uri"}
 TITLE_FIELDS = ("title", "page_title")
+# The name rule of the MediaWiki history dumps (`event_user_is_bot_by` "name"), so the live layer
+# and the backfill call the same accounts bots even where a wiki never set the bot flag.
+BOT_NAME = re.compile(r"bot([^a-z]|$)", re.IGNORECASE)
+
+
+def _is_bot(event: dict[str, Any], perf: dict[str, Any]) -> bool:
+    if event.get("bot") or perf.get("user_is_bot"):
+        return True
+    if "bot" in (perf.get("user_groups") or []):
+        return True
+    name = event.get("user") or perf.get("user_text") or ""
+    return bool(BOT_NAME.search(name))
 
 
 def editor_hash(name: str | None) -> str | None:
@@ -52,8 +65,8 @@ def sanitize(event: dict[str, Any], hash_editor: bool = False) -> dict[str, Any]
     out = {k: v for k, v in event.items() if k in KEEP_TOP}
     out["meta"] = {k: v for k, v in (event.get("meta") or {}).items() if k in KEEP_META}
     perf = event.get("performer") or {}
-    if "bot" not in out and "user_is_bot" in perf:
-        out["bot"] = bool(perf["user_is_bot"])
+    if "bot" in out or "user_is_bot" in perf or _is_bot(event, perf):
+        out["bot"] = _is_bot(event, perf)  # decided here: the name is dropped below
     if "length" in event and isinstance(event["length"], dict):
         out["length_old"] = event["length"].get("old")
         out["length_new"] = event["length"].get("new")

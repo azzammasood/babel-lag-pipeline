@@ -136,7 +136,7 @@ def write_all(produced: dict[str, Any] | None = None, out: Path = EXPORT / "v1")
         if not rows and dataset != "spreading":  # (no topic spreading right now is a valid answer)
             # an empty export would overwrite the last good release asset
             raise RuntimeError(f"export {dataset}: 0 rows from {model}; nothing published")
-        key = "hour" if dataset == "live" else None
+        key = {"live": "hour", "spreading": "created_at"}.get(dataset)
         times = sorted(r[key] for r in rows) if key else []
         doc = {
             "envelope_version": ENVELOPE_VERSION,

@@ -145,10 +145,11 @@ def build(
     if decision is None:
         decision = {"profile": prof.detail["produced_by"], "fallback": prof.detail.get("fallback"),
                     "reason": prof.detail.get("reason", ""), "run_id": prof.run_id}  # fmt: skip
-    used: dict[str, StageRecord] = {}
+    used: dict[str, StageRecord] = {}  # tool credibility: a failed attempt is not a use
     for r in records:
-        used[r.service] = r
-    last_services = {r.service for r in last}
+        if r.status == "ok":
+            used[r.service] = r
+    last_services = {r.service for r in last if r.status == "ok"}
     engines = [{"name": s, "version": r.version, "role": ROLES.get(s, s),
                 "active": s in last_services, "last_used": r.ended_at or None}
                for s, r in sorted(used.items())]  # fmt: skip
