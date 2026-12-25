@@ -145,11 +145,11 @@ def build(
     if decision is None:
         decision = {"profile": prof.detail["produced_by"], "fallback": prof.detail.get("fallback"),
                     "reason": prof.detail.get("reason", ""), "run_id": prof.run_id}  # fmt: skip
-    used: dict[str, StageRecord] = {}  # tool credibility: a failed attempt is not a use
-    for r in records:
-        if r.status == "ok":
-            used[r.service] = r
-    last_services = {r.service for r in last if r.status == "ok"}
+    # Tool credibility: a service counts as used in a run only if its last stage there succeeded
+    # (a Databricks upload followed by a failed Lakeflow update is not a use).
+    final: dict[tuple[str, str], StageRecord] = {(r.run_id, r.service): r for r in records}
+    used: dict[str, StageRecord] = {r.service: r for r in final.values() if r.status == "ok"}
+    last_services = {s for (rid, s), r in final.items() if rid == last_id and r.status == "ok"}
     engines = [{"name": s, "version": r.version, "role": ROLES.get(s, s),
                 "active": s in last_services, "last_used": r.ended_at or None}
                for s, r in sorted(used.items())]  # fmt: skip
