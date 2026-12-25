@@ -55,8 +55,9 @@ language lacks, not searches in that language.
 
 **Current state (2026-12-24):** every publish since 2026-11-15 15:43 UTC came from `free`. The
 Databricks Free Edition workspace rejects new compute (RESOURCE_EXHAUSTED), an account-side
-limit; each export says `fallback: true` with the reason, and issue #3 stays open until `full`
-runs again. The `full` evidence below is from 2026-11-12 to 2026-11-15.
+limit. Most scheduled runs ask for `free` (`fallback: false`); the 6-hourly runs that try `full`
+publish with `fallback: true`, with the reason in `pipeline_metrics.json`. Issue #3 stays open
+until `full` runs again. The `full` evidence below is from 2026-11-12 to 2026-11-15.
 
 `babel profile check --run` probes `full` and falls back to `free` automatically. Every export
 records `produced_by` and any fallback. Parity: the CI parity test proves DuckDB and Spark give
