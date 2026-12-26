@@ -2,8 +2,7 @@
 # half-hourly publish cron fired 3 times in 24 h. This light job (no checkout, one API call)
 # runs on several off-peak minutes; when no publish is queued or running and the newest one
 # started more than 40 minutes ago, it dispatches publish. A dropped watchdog tick costs nothing
-# as long as one of the four in the hour fires. It asks for `full` in UTC hours 00, 06, 12 and
-# 18 (ADR-014 quota rule) and `free` otherwise.
+# as long as one of the four in the hour fires.
 name: watchdog
 
 on:
@@ -40,6 +39,5 @@ jobs:
           if [ -n "$last" ]; then age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) )); fi
           echo "newest publish started $last (${age} s ago)"
           if [ "$age" -lt 2400 ]; then exit 0; fi
-          if [ $(( 10#$(date -u +%H) % 6 )) -eq 0 ]; then want=full; else want=free; fi
-          gh workflow run publish.yml -f want="$want"
-          echo "dispatched publish (want=$want)"
+          gh workflow run publish.yml
+          echo "dispatched publish"

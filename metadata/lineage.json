@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-17T16:06:02.114710+00:00",
+ "generated_at": "2026-12-26T11:24:50.317031+00:00",
  "nodes": [
   {
    "id": "eventstreams",
@@ -83,16 +83,6 @@
   },
   {
    "id": "gold_item_pageviews",
-   "kind": "dataset",
-   "layer": "gold"
-  },
-  {
-   "id": "gold_language_lag_all",
-   "kind": "dataset",
-   "layer": "gold"
-  },
-  {
-   "id": "gold_language_demand_all",
    "kind": "dataset",
    "layer": "gold"
   },

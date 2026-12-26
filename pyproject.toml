@@ -44,7 +44,6 @@ stream = [
 ]
 warehouse = [
     "dbt-core>=1.12.6",
-    "dbt-databricks>=1.13.0",
     "dbt-duckdb>=1.11.1",
 ]
 

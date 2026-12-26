@@ -38,7 +38,7 @@ def e2e(tmp_path_factory) -> Path:
         pytest.skip("dbt not installed (uv sync --group warehouse)")
     data = tmp_path_factory.mktemp("data")
     env = {**os.environ, "BABEL_DATA": str(data), "BABEL_EDITOR_SALT": "e2e-salt",
-           "BABEL_SKIP_UVX": "1", "BABEL_WRITE_METADATA": "0", "DATABRICKS_TOKEN": ""}  # fmt: skip
+           "BABEL_SKIP_UVX": "1", "BABEL_WRITE_METADATA": "0"}  # fmt: skip
     env.pop("OPENLINEAGE_URL", None)
     env.pop("OTEL_EXPORTER_OTLP_ENDPOINT", None)
     os.environ["BABEL_EDITOR_SALT"] = "e2e-salt"
@@ -58,7 +58,7 @@ def e2e(tmp_path_factory) -> Path:
             t = t.set_column(t.schema.get_field_index("editor_hash"), "editor_hash",
                              pa.array(["0123456789abcdef"] * t.num_rows))  # fmt: skip
         pq.write_table(t, data / "staging" / source / "fixture.parquet")
-    cmd = [sys.executable, "-m", "babel_lag.cli", "profile", "check", "--run", "--want", "free",
+    cmd = [sys.executable, "-m", "babel_lag.cli", "run",
            "--max-seconds", "0", "--dumps"]  # fmt: skip
     p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
     assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]

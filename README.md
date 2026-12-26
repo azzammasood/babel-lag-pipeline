@@ -41,37 +41,30 @@ language lacks, not searches in that language.
 - A test runs the pipeline on events carrying names, IPs and comments, then scans every silver
   and gold table and every export for them.
 
-## Architecture: one logic, two profiles
-| Layer | `full` (showcase) | `free` (production, $0) |
+## Architecture
+Production runs on GitHub Actions at $0. A local Docker stack runs the same logic on Kafka and Spark.
+
+| Layer | Production (GitHub Actions) | Local stack (Docker) |
 | --- | --- | --- |
-| Live ingestion | async SSE collector -> Kafka (KRaft) + schema registry (Avro, backward compatibility) | same collector on GitHub Actions, catching up with `since` |
-| Lakehouse | UC volume -> Auto Loader -> Lakeflow pipeline `babel-lake` (expectations), deployed by an Asset Bundle | delta-rs Delta tables |
-| Core logic | Spark SQL / Spark Structured Streaming | DuckDB, same SQL ([rollup/sql](src/babel_lag/rollup/sql)) |
-| Models | dbt-databricks | dbt-duckdb, same models |
-| Quality | Lakeflow expectations, dbt tests, Soda Core, ODCS contracts (datacontract-cli) | same |
-| Lineage and catalog | Unity Catalog, OpenLineage -> Marquez, OpenMetadata | static metadata export |
-| Observability | OpenTelemetry -> Prometheus -> Grafana | `pipeline_metrics.json` |
-| Orchestration | Databricks Jobs, Dagster asset graph | GitHub Actions (each publish dispatches the next about 30 minutes after it started; cron and a watchdog as backstops, since GitHub dropped most scheduled runs) |
+| Live ingestion | async SSE collector, catching up with `since` | same collector -> Kafka (KRaft) + schema registry (Avro) |
+| Lakehouse | delta-rs Delta tables | Spark Structured Streaming -> Delta |
+| Core logic | DuckDB ([rollup/sql](src/babel_lag/rollup/sql)) | Spark SQL, same files |
+| Models | dbt-duckdb | |
+| Quality | dbt tests, Soda Core, ODCS contracts (datacontract-cli) | |
+| Lineage and catalog | static metadata export | OpenLineage -> Marquez, OpenMetadata |
+| Observability | `pipeline_metrics.json` | OpenTelemetry -> Prometheus -> Grafana |
+| Orchestration | each publish dispatches the next about 30 minutes after it started; cron and a watchdog as backstops, since GitHub dropped most scheduled runs | Dagster asset graph |
 
-**Current state (2026-12-24):** every publish since 2026-11-15 15:43 UTC came from `free`. The
-Databricks Free Edition workspace rejects new compute (RESOURCE_EXHAUSTED), an account-side
-limit. Most scheduled runs ask for `free` (`fallback: false`); the 6-hourly runs that try `full`
-publish with `fallback: true`, with the reason in `pipeline_metrics.json`. Issue #3 stays open
-until `full` runs again. The `full` evidence below is from 2026-11-12 to 2026-11-15.
-
-`babel profile check --run` probes `full` and falls back to `free` automatically. Every export
-records `produced_by` and any fallback. Parity: the CI parity test proves DuckDB and Spark give
-identical outputs on fixtures with late and duplicate events. On the real 20-language slice,
-DuckDB and Databricks agreed on all 20 language rows.
+Parity: a CI test proves DuckDB and Spark give identical outputs on fixtures with late and
+duplicate events. Databricks was part of the project until 2026-12-26 and was removed (ADR-018).
 
 ## What produced the current data
-Each export (`site-data` pre-release) carries `produced_by.profile`, `fallback` and `run_id`.
+Each export (`site-data` pre-release) carries the `run_id` and version that produced it.
 `pipeline_metrics.json` lists only engines that ran successfully, with versions and last
 successful use; a failed attempt is not listed as a use.
 
 Tools with evidence of real work:
 - **Run log:** `data/telemetry/runs.jsonl`.
-- **Unity Catalog lineage:** [uc_lineage_*.json](docs/evidence).
 - **Marquez:** [marquez_lineage.json](docs/evidence/marquez_lineage.json).
 - **OpenMetadata and Grafana:** [screenshots](docs/evidence).
 - **Docker profiles:** [spike report section 9](docs/spike-report.md).
@@ -84,14 +77,13 @@ text that fails is not published (docs/method.md).
 ## Benchmarks
 [docs/benchmarks.md](docs/benchmarks.md):
 - DuckDB rolls up 72.4 M revisions in 104 s on a laptop.
-- Lakeflow updates the same tables in about 106 s on Databricks Free Edition.
 - The backfill of all 365 Wikipedias (352.5 GB) runs on GitHub-hosted runners.
 
 ## Run it
 ```
 uv sync --all-groups
 uv run babel dumps slice                          # 20-language slice (stream and delete)
-uv run babel profile check --run --want free --dumps
+uv run babel run --dumps
 uv run babel backfill plan                        # chunks for .github/workflows/backfill.yml
 ```
 Docs:

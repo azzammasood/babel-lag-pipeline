@@ -79,31 +79,22 @@ def machine(as_json: bool = typer.Option(False, "--json")) -> None:
             typer.echo(f"{k:18} {v}")
 
 
-profile_app = typer.Typer(no_args_is_help=True, help="Profiles: full showcase, free production.")
-app.add_typer(profile_app, name="profile")
 lake_app = typer.Typer(no_args_is_help=True, help="Delta lake and the core SQL.")
 app.add_typer(lake_app, name="lake")
 metadata_app = typer.Typer(no_args_is_help=True, help="Contracts, catalog, lineage, glossary.")
 app.add_typer(metadata_app, name="metadata")
 
 
-@profile_app.command("check")
-def profile_check(
-    run: bool = typer.Option(False, "--run", help="Run the pipeline in the chosen profile."),
-    want: str = typer.Option("full", help="Wanted profile: full (falls back) or free."),
-    max_seconds: float = typer.Option(900, help="Collector time box."),
+@app.command()
+def run(
+    max_seconds: float = typer.Option(900, help="Collector time box (0: no collection)."),
     dumps: bool = typer.Option(False, help="Also reload the slice dumps into silver/gold."),
+    kafka: bool = typer.Option(False, help="Also send events to Kafka (compose `stream`)."),
 ) -> None:
-    """Probe full; with --run, run there or fall back to free and record produced_by."""
+    """Collect, roll up, test and export: the job every scheduled publish runs."""
     from babel_lag import pipeline
-    from babel_lag.profile.run import run as run_profile
 
-    full = (lambda p: pipeline.full_job(p, max_seconds)) if run else None
-    free = (lambda p: pipeline.free_job(p, max_seconds, dumps)) if run else None
-    out = run_profile(full, free, want)
-    for p in out.probes:
-        typer.echo(f"{p.name:16} {'ok ' if p.ok else 'DOWN'} {p.seconds:6.2f}s {p.detail}")
-    typer.echo(f"produced_by={out.produced_by} fallback={out.fallback} reason={out.reason}")
+    pipeline.run(max_seconds, dumps, kafka)
 
 
 @lake_app.command("rollup")
@@ -150,39 +141,10 @@ def metadata_build(
         raise typer.Exit(1)
 
 
-cloud_app = typer.Typer(no_args_is_help=True, help="Databricks (full): volume, Lakeflow, UC.")
-app.add_typer(cloud_app, name="cloud")
 lineage_app = typer.Typer(no_args_is_help=True, help="Marquez and OpenMetadata.")
 app.add_typer(lineage_app, name="lineage")
 spark_app = typer.Typer(no_args_is_help=True, help="Spark Structured Streaming (compose stream).")
 app.add_typer(spark_app, name="spark")
-
-
-@cloud_app.command("render")
-def cloud_render() -> None:
-    """Regenerate the Lakeflow pipeline SQL from the core SQL (committed; CI checks it)."""
-    from babel_lag.cloud import lakehouse
-
-    typer.echo(lakehouse.write_sql())
-
-
-@cloud_app.command("run")
-def cloud_run(full_refresh: bool = False) -> None:
-    """Upload new batches and slice tables, run the Lakeflow pipeline, tag UC tables."""
-    from babel_lag.cloud import lakehouse
-
-    out = lakehouse.sync_and_run(full_refresh)
-    typer.echo(json.dumps(out, default=str)[:600])
-
-
-@cloud_app.command("lineage")
-def cloud_lineage() -> None:
-    """Unity Catalog upstream lineage of the marts (saved to data/evidence/uc_lineage.json)."""
-    from babel_lag.cloud import lakehouse
-
-    for mart in ("mart_language_index", "mart_live_hourly"):
-        for t, ups in lakehouse.uc_lineage(f"workspace.babel_marts.{mart}").items():
-            typer.echo(f"{t} <- {', '.join(ups) or '-'}")
 
 
 @lineage_app.command("replay")

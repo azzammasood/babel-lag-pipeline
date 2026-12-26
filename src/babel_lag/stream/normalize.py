@@ -1,8 +1,7 @@
 """Flatten a sanitized event into the bronze row shape shared by every engine.
 
-The Lakeflow bronze (SQL over Auto Loader), the Spark Structured Streaming bronze (from Kafka)
-and the delta-rs bronze (`free`) all produce exactly these columns; silver and gold logic starts
-from them and is written once (`rollup/sql`).
+The Spark Structured Streaming bronze (from Kafka) and the delta-rs bronze both produce exactly
+these columns; silver and gold logic starts from them and is written once (`rollup/sql`).
 """
 
 from __future__ import annotations

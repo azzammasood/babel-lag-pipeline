@@ -1,8 +1,7 @@
-"""The run: one CLI call per scheduled job (Actions, Dagster and Databricks Jobs call this).
+"""The run: one CLI call per scheduled job (GitHub Actions and Dagster call the same steps).
 
-`free_job`: catch-up collector -> bronze (delta-rs) -> core SQL (DuckDB) -> dbt (duckdb) ->
-Soda -> export -> metadata -> pipeline_metrics. `full_job`: the same collector with the Kafka
-sink, upload to the UC volume, Lakeflow pipeline, dbt (databricks), export from Databricks.
+`run`: catch-up collector -> bronze (delta-rs) -> core SQL (DuckDB) -> dbt (duckdb) -> Soda ->
+export -> metadata -> pipeline_metrics. With `kafka`, the collector also feeds the local stack.
 """
 
 from __future__ import annotations
@@ -79,23 +78,12 @@ def ingest_and_rollup(dumps: bool = False) -> None:
         st.detail.update(counts)
 
 
-def dbt_build(target: str) -> None:
+def dbt_build() -> None:
     exe = shutil.which("dbt") or str(ROOT / ".venv" / "Scripts" / "dbt.exe")
-    service = f"dbt-{target}"
-    with Stage("dbt_build", service, _v(service)) as st:
+    with Stage("dbt_build", "dbt-duckdb", _v("dbt-duckdb")) as st:
         env = {**os.environ, "BABEL_DATA": str(DATA)}
-        if target == "databricks" and not env.get("DATABRICKS_HTTP_PATH"):
-            from babel_lag.cloud.databricks import Workspace
-
-            ws = Workspace.from_env()
-            ws.ensure_running(ws.warehouse_id())
-            env["DATABRICKS_HTTP_PATH"] = ws.http_path()
         (DATA / "warehouse").mkdir(parents=True, exist_ok=True)
-        cmd = [exe, "build", "--project-dir", "dbt", "--profiles-dir", "dbt", "--target", target]
-        if target == "databricks":  # marts read the backfill gold when the lake holds it
-            from babel_lag.cloud.lakehouse import reference_set
-
-            cmd += ["--vars", f"{{reference_set: {reference_set()}}}"]
+        cmd = [exe, "build", "--project-dir", "dbt", "--profiles-dir", "dbt"]
         p = subprocess.run(
             cmd,
             cwd=ROOT,
@@ -115,9 +103,8 @@ def dbt_build(target: str) -> None:
         st.records_out = st.detail["models"]
         if p.returncode != 0:
             raise RuntimeError("dbt build failed: " + p.stdout[-800:])
-        subprocess.run([exe, "docs", "generate", "--project-dir", "dbt", "--profiles-dir", "dbt",
-                        "--target", target], cwd=ROOT, env=env, capture_output=True,
-                       check=False)  # fmt: skip
+        subprocess.run([exe, "docs", "generate", "--project-dir", "dbt", "--profiles-dir", "dbt"],
+                       cwd=ROOT, env=env, capture_output=True, check=False)  # fmt: skip
 
 
 def soda_scan() -> None:
@@ -167,27 +154,24 @@ def live_topics() -> None:
         print(f"live topics skipped: {type(exc).__name__}: {str(exc)[:200]}")
 
 
-def free_job(produced: dict[str, Any], max_seconds: float = 900, dumps: bool = False) -> None:
+def produced() -> dict[str, Any]:
+    """The `produced_by` block of every export. There is one profile, `free` (ADR-018); the field
+    stays in the v1 contract so readers of the exports keep working."""
+    from babel_lag.lineage.emit import pipeline_run_id
+
+    return {"profile": "free", "fallback": False, "run_id": pipeline_run_id(),
+            "babel_version": __version__, "reason": "requested"}  # fmt: skip
+
+
+def run(max_seconds: float = 900, dumps: bool = False, kafka: bool = False) -> None:
     if max_seconds > 0:  # 0: no collection (offline smoke test, or a rollup-only run)
-        collect(max_seconds)
+        collect(max_seconds, kafka)
     ingest_and_rollup(dumps)
     live_topics()
-    dbt_build("duckdb")
+    dbt_build()
     if shutil.which("uvx") and os.environ.get("BABEL_SKIP_UVX") != "1":
         soda_scan()
         from babel_lag.quality.contracts import lint
 
         lint()
-    export(produced)
-
-
-def full_job(produced: dict[str, Any], max_seconds: float = 900) -> None:
-    from babel_lag.cloud import lakehouse
-    from babel_lag.profile.run import FULL_STREAM
-
-    collect(max_seconds, kafka=FULL_STREAM == "1")  # same switch as the profile probes
-    ingest_and_rollup()  # the local lake stays current for metrics and fallback
-    live_topics()
-    lakehouse.sync_and_run()
-    dbt_build("databricks")
-    export(produced)
+    export(produced())

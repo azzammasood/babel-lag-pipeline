@@ -2,14 +2,14 @@
 
 Question: when the world learns something new, how long until it reaches each language on
 Wikipedia, and which languages stay in the dark? Third project after Roshni and Keystone; reuse
-Keystone's patterns (`../keystone`, the closest template: profiles, Databricks rung, Kafka, lineage,
+Keystone's patterns (`../keystone`, the closest template: Kafka, lineage,
 export envelope, metrics contract). Backend here; the site (`../babel-lag-site`) is milestone 4.
 Long facts go in `docs/` (`spike-report.md`, `data-audit.md`, `method.md`, `benchmarks.md`).
 Full brief (local only, git-ignored): `docs/BRIEF.md`. Plan: `docs/PLAN.md`. Decisions: `docs/DECISIONS.md` (ADRs). Status and resume point:
 `docs/PROGRESS.md` ("Continue from docs/PROGRESS.md").
 
 ## Milestones (checkpoints auto-advance; one quick blocker-only review per milestone)
-1. Foundation and feasibility: repo, CI, spike measurements, Databricks Volume test, backfill window.
+1. Foundation and feasibility: repo, CI, spike measurements, backfill window.
 2. Live vertical slice, fully observable (all wikis live; ~20 languages history and pageviews).
 3. Scale-out, full method, backtests, benchmarks, AI report, README, claims audit.
 4. Site (separate repo), behind a design gate (six concepts, four logos, preview.html).
@@ -44,14 +44,13 @@ Decision order: $0 > site updates forever > portfolio value > reliability > leas
 - Remote: `git@github-azzammasood:azzammasood/babel-lag-pipeline.git` (SSH alias, same as Roshni
   and Keystone). The owner creates the repos. Never `gh repo create`; never change visibility;
   never force-push without asking. Private until the owner says.
-- `gh`: the owner switched the active account to azzammasood (2026-11-11) and had the
-  Databricks repo secrets set with it. Before any `gh` use check `gh api user --jq .login` prints
+- `gh`: the owner switched the active account to azzammasood (2026-11-11). Before any `gh` use check `gh api user --jq .login` prints
   `azzammasood`; stop if not. Read-only calls (runs, logs) are fine; ask before writes.
 - Commit identity set for this repo only. Never touch global git config.
 - Small conventional commits (`feat:`, `fix:`, `build:`, `ci:`, `docs:`, `test:`, `chore:`).
 
 ## Speed mode: lean tests only
-One small fixture test per parser; the `free` vs `full` parity test for the core lag metric; JSON
+One small fixture test per parser; the DuckDB vs Spark parity test for the core lag metric; JSON
 Schema validation of every export; one privacy test (no username/IP downstream of bronze); one
 end-to-end smoke. Nothing else: no coverage targets, no mypy gate, no property tests. Validate by
 running on real data and checking counts against the spike. Time-box integrations; log gaps.
@@ -76,7 +75,7 @@ uv run python scripts/spike/<probe>.py    # milestone 1 measurements -> docs/spi
 src/babel_lag/   cli.py (Typer, `babel`), paths.py, policy.py
                  planned: stream (SSE collector), dumps (history, pageviews, wikidata),
                  parsers, lake (Delta), rollup (sql once; duck + spark), warehouse (dbt),
-                 lineage, telemetry, export, profile, cloud (databricks), narrate
+                 lineage, telemetry, export, narrate
 config/          policy.yml (UA, limits, disk budget)
 scripts/spike/   one-off feasibility probes (milestone 1)
 tests/           tests/fixtures/ (small, committed)
@@ -89,6 +88,6 @@ data/            generated, git-ignored
 - Parsers return pydantic models -> Parquet/Delta + quarantine; source tables keep `source_file`,
   `source_sha256` (dumps) or `event_id` (stream), and `fetched_at`.
 - Core logic written once in portable SQL; parity tests between engines fail CI on any diff.
-- dbt SQL stays portable (DuckDB and Databricks). >= 95% models and columns documented (CI gate).
-- GitHub Actions = production; Dagster and Databricks Jobs = showcase calling the CLI and dbt.
+- One free stack, no Databricks (ADR-018). >= 95% models and columns documented (CI gate).
+- GitHub Actions = production; Dagster = showcase calling the CLI and dbt.
 - Compose profiles `stream`, `lineage`, `catalog`, `obs`: start only what's needed; ~16 GB RAM total.

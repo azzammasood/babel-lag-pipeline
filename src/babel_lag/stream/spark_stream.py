@@ -1,10 +1,10 @@
-"""Spark Structured Streaming for the `full` profile, run in the compose `spark` container:
+"""Spark Structured Streaming for the local stack, run in the compose `spark` container:
 
     uv run babel spark stream   (docker compose ... run --rm spark spark-submit --packages
     <kafka, avro, delta> src/babel_lag/stream/spark_stream.py)
 
 1. Kafka topic `babel.live.events` (Avro, Confluent wire format) -> Delta `bronze_live_events`
-   with the same flattening as the Lakeflow bronze (trigger availableNow: drain and stop).
+   with the same flattening as the delta-rs bronze (trigger availableNow: drain and stop).
 2. Event-time windows with a 10-minute watermark (late data dropped by Spark) -> Delta
    `stream_live_windows`, the streaming showcase.
 3. The core SQL (rollup/sql, rendered for Spark) over Spark's bronze and the dump silver tables

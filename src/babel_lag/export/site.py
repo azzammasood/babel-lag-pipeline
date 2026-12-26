@@ -1,7 +1,6 @@
 """Versioned JSON export (Keystone's envelope pattern): `data/export/v1/<dataset>.json`.
 
-Rows come from the dbt marts: DuckDB (`free`) or Databricks SQL (`full`). `produced_by` comes from
-the run log's latest profile decision; with none recorded an export refuses to be written. Every
+Rows come from the dbt marts on DuckDB; `produced_by` comes from the run (pipeline.produced). Every
 document is validated against contracts/export_envelope.schema.json and the dataset's row schema.
 """
 
@@ -15,9 +14,7 @@ from typing import Any
 
 import jsonschema
 
-from babel_lag import __version__
 from babel_lag.paths import CONTRACTS, DATA, EXPORT
-from babel_lag.telemetry.runlog import read
 
 ENVELOPE_VERSION = "1.1"
 CORRECTIONS_URL = "https://github.com/azzammasood/babel-lag-pipeline/issues"
@@ -53,18 +50,6 @@ BATCH_COLUMNS = {
 }  # fmt: skip
 
 
-class NoProfileRecorded(RuntimeError):
-    pass
-
-
-def recorded_profile() -> dict[str, Any]:
-    for rec in reversed(read()):
-        if rec.stage == "profile" and rec.status == "ok" and rec.detail.get("produced_by"):
-            return {"profile": rec.detail["produced_by"], "fallback": rec.detail["fallback"],
-                    "run_id": rec.run_id, "babel_version": __version__}  # fmt: skip
-    raise NoProfileRecorded("no profile decision in data/telemetry/runs.jsonl")
-
-
 def _json(v: Any) -> Any:
     if isinstance(v, datetime):
         return (v if v.tzinfo else v.replace(tzinfo=UTC)).astimezone(UTC).isoformat()
@@ -75,20 +60,7 @@ def _json(v: Any) -> Any:
     return v
 
 
-def mart_rows(model: str, profile: str) -> list[dict[str, Any]]:
-    if profile == "full":
-        from babel_lag.cloud.databricks import Workspace
-
-        ws = Workspace.from_env()
-        cols = [r[0] for r in ws.sql(f"DESCRIBE TABLE workspace.babel_marts.{model}")
-                if r[0] and not r[0].startswith("#")]  # fmt: skip
-        data = ws.sql(f"SELECT * FROM workspace.babel_marts.{model}")
-        rows = [dict(zip(cols, r, strict=False)) for r in data]
-        for r in rows:  # the statement API returns strings: restore numbers
-            for k, v in r.items():
-                if isinstance(v, str) and k not in ("wiki", "language", "hour", "reference_set"):
-                    r[k] = float(v) if "." in v else int(v)
-        return rows
+def mart_rows(model: str) -> list[dict[str, Any]]:
     import duckdb
 
     con = duckdb.connect(str(DATA / "warehouse" / "babel.duckdb"), read_only=True)
@@ -117,8 +89,8 @@ def validate(doc: dict[str, Any]) -> None:
                 raise jsonschema.ValidationError(f"{doc['dataset']} row {i}: {err.message}")
 
 
-def write_all(produced: dict[str, Any] | None = None, out: Path = EXPORT / "v1") -> dict[str, int]:
-    produced = {k: v for k, v in (produced or recorded_profile()).items() if k != "reason"}
+def write_all(produced: dict[str, Any], out: Path = EXPORT / "v1") -> dict[str, int]:
+    produced = {k: v for k, v in produced.items() if k != "reason"}
     out.mkdir(parents=True, exist_ok=True)
     counts = {}
     for dataset, (model, sources, level) in DATASETS.items():
@@ -131,7 +103,7 @@ def write_all(produced: dict[str, Any] | None = None, out: Path = EXPORT / "v1")
             keep = BATCH_COLUMNS[dataset]
             raw = [{k: r[k] for k in keep} for r in src]
         else:
-            raw = mart_rows(model, produced["profile"])
+            raw = mart_rows(model)
         rows = [{k: _json(v) for k, v in r.items()} for r in raw]
         if not rows and dataset != "spreading":  # (no topic spreading right now is a valid answer)
             # an empty export would overwrite the last good release asset

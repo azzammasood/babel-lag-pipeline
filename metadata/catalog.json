@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-11-17T16:06:02.114710+00:00",
+ "generated_at": "2026-12-26T11:24:50.317031+00:00",
  "babel_version": "0.1.0",
  "completeness": {
-  "items": 210,
-  "documented": 210,
+  "items": 208,
+  "documented": 208,
   "documented_pct": 100.0
  },
  "datasets": [
@@ -756,30 +756,6 @@
      "type": "arro3.core.DataType<Int64>\n"
     }
    ]
-  },
-  {
-   "name": "gold_language_lag_all",
-   "layer": "gold",
-   "namespace": "babel-lag",
-   "physical": "UC workspace.babel_gold.gold_language_lag_all (from release data-gold)",
-   "description": "The backfill's per-language lag and depth (reference set all) on Databricks.",
-   "owner": "babel-lag",
-   "domain": "knowledge-spread",
-   "classification": "public-aggregate",
-   "freshness_sla": "monthly",
-   "columns": []
-  },
-  {
-   "name": "gold_language_demand_all",
-   "layer": "gold",
-   "namespace": "babel-lag",
-   "physical": "UC workspace.babel_gold.gold_language_demand_all (from release data-gold)",
-   "description": "The backfill's per-language demand proxy (reference set all) on Databricks.",
-   "owner": "babel-lag",
-   "domain": "knowledge-spread",
-   "classification": "public-aggregate",
-   "freshness_sla": "monthly",
-   "columns": []
   },
   {
    "name": "gold_backtests",

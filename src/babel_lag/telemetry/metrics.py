@@ -22,21 +22,21 @@ from babel_lag.lake import delta
 from babel_lag.paths import CONTRACTS, DATA
 from babel_lag.telemetry.runlog import StageRecord, read
 
+# Removed from the project (ADR-018) but still in the cached run log of earlier runs.
+RETIRED = {"babel-profile", "databricks", "dbt-databricks"}
+
 ROLES = {
     "eventstreams-collector": "live ingestion (async SSE, checkpoints, sanitizer)",
-    "kafka": "live event log with Avro schema registry (full)",
-    "delta-rs": "Delta Lake writer for bronze, silver and gold (free)",
-    "duckdb": "core SQL engine (free)",
-    "spark": "core SQL and Structured Streaming engine (full)",
-    "databricks": "Unity Catalog volume, Lakeflow pipeline and SQL warehouse (full)",
-    "dbt-duckdb": "dbt models and tests on DuckDB (free)",
-    "dbt-databricks": "dbt models and tests on Databricks (full)",
+    "kafka": "live event log with Avro schema registry (local stack)",
+    "delta-rs": "Delta Lake writer for bronze, silver and gold",
+    "duckdb": "core SQL engine",
+    "spark": "core SQL and Structured Streaming engine (local stack)",
+    "dbt-duckdb": "dbt models and tests on DuckDB",
     "soda-core": "data quality checks",
     "datacontract-cli": "ODCS contract lint",
     "openlineage": "lineage events to Marquez",
     "openmetadata": "catalog ingestion",
     "dump-fetcher": "history, pageview and sitelink dumps (stream and delete)",
-    "babel-profile": "profile probe and fallback",
     "babel-export": "versioned JSON export",
     "dagster": "asset-graph orchestration showcase",
 }
@@ -129,7 +129,7 @@ def _quality(records: list[StageRecord]) -> dict[str, int | None]:
 
 def build(
     meta_summary: dict[str, Any],
-    decision: dict[str, Any] | None = None,
+    decision: dict[str, Any],
     now: datetime | None = None,
 ) -> dict[str, Any]:
     now = now or datetime.now(UTC)
@@ -138,21 +138,13 @@ def build(
         raise RuntimeError("empty run log: nothing measured yet")
     last_id = records[-1].run_id
     last = [r for r in records if r.run_id == last_id]
-    prof = next((r for r in reversed(records) if r.stage == "profile" and r.detail.get(
-        "produced_by")), None)  # fmt: skip
-    if decision is None and prof is None:
-        raise RuntimeError("no profile decision recorded")
-    if decision is None:
-        decision = {"profile": prof.detail["produced_by"], "fallback": prof.detail.get("fallback"),
-                    "reason": prof.detail.get("reason", ""), "run_id": prof.run_id}  # fmt: skip
-    # Tool credibility: a service counts as used in a run only if its last stage there succeeded
-    # (a Databricks upload followed by a failed Lakeflow update is not a use).
+    # Tool credibility: a service counts as used in a run only if its last stage there succeeded.
     final: dict[tuple[str, str], StageRecord] = {(r.run_id, r.service): r for r in records}
     used: dict[str, StageRecord] = {r.service: r for r in final.values() if r.status == "ok"}
     last_services = {s for (rid, s), r in final.items() if rid == last_id and r.status == "ok"}
     engines = [{"name": s, "version": r.version, "role": ROLES.get(s, s),
                 "active": s in last_services, "last_used": r.ended_at or None}
-               for s, r in sorted(used.items())]  # fmt: skip
+               for s, r in sorted(used.items()) if s not in RETIRED]  # fmt: skip
     by_run: dict[str, list[StageRecord]] = defaultdict(list)
     for r in records:
         by_run[r.run_id].append(r)
@@ -218,7 +210,7 @@ def build(
                       "lag_s": round(lag_s, 1) if lag_s is not None else None},
         "quality": _quality(last),
         "cost": {"usd": 0, "free_quota_use_pct": None,
-                 "free_quota_note": "Databricks Free Edition publishes no quota meter; GitHub "
+                 "free_quota_note": "GitHub "
                  "Actions minutes are not metered per run here."},
         "lineage_summary": {"nodes": meta_summary["nodes"], "edges": meta_summary["edges"],
                             "documented_pct": meta_summary["completeness"]["documented_pct"]},

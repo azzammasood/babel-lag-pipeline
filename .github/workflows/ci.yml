@@ -18,7 +18,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      # ubuntu-latest ships Java 17 (Temurin) on PATH: the Spark leg of the free-vs-full parity
+      # ubuntu-latest ships Java 17 (Temurin) on PATH: the Spark leg of the DuckDB-vs-Spark parity
       # test is required here (BABEL_REQUIRE_SPARK) and skipped locally without Java.
       - run: uv python install
       - run: uv sync --frozen --all-groups
@@ -33,10 +33,6 @@ jobs:
       - run: uv run babel metadata build --gate 95
         env:
           BABEL_EDITOR_SALT: ci-only-salt-not-a-secret-0000
-      - name: Committed metadata and pipeline SQL are current
-        run: |
-          uv run babel cloud render
-          git diff --exit-code -- src/babel_lag/cloud/lakeflow/babel_lake.sql
       - name: ODCS contracts lint (datacontract-cli)
         run: |
           for f in contracts/*.odcs.yaml; do

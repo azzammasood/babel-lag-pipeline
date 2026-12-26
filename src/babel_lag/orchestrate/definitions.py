@@ -10,7 +10,6 @@ import os
 from dagster import AssetExecutionContext, Definitions, MaterializeResult, asset
 
 from babel_lag import pipeline
-from babel_lag.profile.run import produced
 
 GROUP = "babel_lag"
 
@@ -33,7 +32,7 @@ def lake_tables(context: AssetExecutionContext) -> MaterializeResult:
 
 @asset(group_name=GROUP, deps=[lake_tables], description="dbt marts and tests on DuckDB.")
 def dbt_marts(context: AssetExecutionContext) -> MaterializeResult:
-    pipeline.dbt_build("duckdb")
+    pipeline.dbt_build()
     return MaterializeResult(metadata={"target": "duckdb"})
 
 
@@ -49,7 +48,7 @@ def quality_checks(context: AssetExecutionContext) -> MaterializeResult:
     description="Versioned JSON export, metadata export and pipeline_metrics.json.",
 )
 def site_export(context: AssetExecutionContext) -> MaterializeResult:
-    pipeline.export(produced("free", False, "requested (dagster)"))
+    pipeline.export(pipeline.produced())
     return MaterializeResult()
 
 

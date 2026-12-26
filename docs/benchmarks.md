@@ -2,15 +2,14 @@
 
 Every number below comes from `data/telemetry/runs.jsonl`, the spike report or a workflow log.
 Peak memory was not instrumented in milestone 2/3 and is not reported. Cost is $0 throughout:
-GitHub-hosted runners on a public repo, Databricks Free Edition, local Docker.
+GitHub-hosted runners on a public repo, local Docker.
 
-## Same logic, three engines (core SQL `rollup/sql`, one source)
+## Same logic, two engines (core SQL `rollup/sql`, one source)
 | Engine | Where | Input | Work | Wall time | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| DuckDB 2.0 (`free`) | owner's laptop, 8 CPUs, ~1-5 GB RAM free, 3 GB memory limit + spill | 72,402,118 article revisions (20-wiki slice) + 5,142,882 sitelinks + 923,931 pageview rows | all 7 core steps, 12,557,037 output rows | **103.9 s** | runs.jsonl `rollup` 2026-11-12 15:35 |
-| Databricks serverless Lakeflow (`full`) | Free Edition, triggered pipeline | slice page creations, sitelinks, pageviews (Parquet on a UC volume) + live bronze | bronze streaming table + 9 materialized views | **105-108 s** per update | runs.jsonl `lakeflow` 2026-11-13; spike section 7 (47.1 s full / 24.1 s incremental on 1 table) |
-| Spark 4.0.1 Structured Streaming (`full`, local Docker) | 1.5 GB container | 61,873 Kafka Avro events | Kafka -> Delta bronze, watermarked windows, core SQL | 387 s cold (incl. jar download), 144 s warm | Docker session note, spike section 9 |
-| Parity | | | DuckDB vs Databricks on the real slice: **0 differences** in 20 language rows; DuckDB vs Spark on fixtures: identical (CI) | | PROGRESS 2026-11-13; ci.yml |
+| DuckDB 2.0 | owner's laptop, 8 CPUs, ~1-5 GB RAM free, 3 GB memory limit + spill | 72,402,118 article revisions (20-wiki slice) + 5,142,882 sitelinks + 923,931 pageview rows | all 7 core steps, 12,557,037 output rows | **103.9 s** | runs.jsonl `rollup` 2026-11-12 15:35 |
+| Spark 4.0.1 Structured Streaming (local Docker) | 1.5 GB container | 61,873 Kafka Avro events | Kafka -> Delta bronze, watermarked windows, core SQL | 387 s cold (incl. jar download), 144 s warm | Docker session note, spike section 9 |
+| Parity | | | DuckDB vs Spark on fixtures: identical (CI) | | ci.yml |
 
 ## Ingestion
 | Stage | Measured |
@@ -20,8 +19,7 @@ GitHub-hosted runners on a public repo, Databricks Free Edition, local Docker.
 | Dump slice load (delta-rs, streamed batches) | 78,468,931 rows in 87.4 s |
 | History parse | DuckDB `read_csv` 10.5 MB bz2 (95.7 MB TSV) in 1.4 s; Python line parser 6.7 s, identical rows |
 | Decompression | runner lbzip2 50.9 MB/s; laptop 7-Zip ~3 MB/s, bzip2 1.5 MB/s (RAM-starved) |
-| Upload to UC volume | 449 batches in 1,544 s from the laptop (shared link); 0.42 s per batch from Actions (spike) |
-| dbt build | dbt-duckdb 2 models + 8 tests in 31-102 s; dbt-databricks same models + 8 tests in 84 s |
+| dbt build | dbt-duckdb 2 models + 8 tests in 31-102 s |
 | Quality | Soda 10 checks in 6 s; 12 ODCS contracts (datacontract-cli) in 53-115 s |
 
 ## Backfill (all 365 Wikipedias, Actions)
@@ -36,7 +34,3 @@ ubuntu-latest, 4 CPUs / 15 GB RAM, 2 chunk jobs at a time):
 | Other chunks | 24.5-38.4 min each (<= ~25 GB of bz2 per chunk) |
 | Quarantined lines | 0 in the 263 per-wiki stats files that uploaded (the rest of the stats uploads were lost; page files are complete) |
 | Assemble | first attempt cancelled (Python pageview parser exceeded runner memory); rerun on an on-disk DuckDB, run 43601433544: **19.3 min** for 146,750,822 page facts + 88,447,114 sitelinks + 225,621,573 pageview rows (7 days) -> 49,771,413 coverage-lag rows, 357 language rows, 2,140 backtest rows |
-
-## Quota behaviour
-No Free Edition quota message seen across ~10 pipeline updates and ~15 warehouse sessions in
-milestones 1-2. Databricks publishes no quota meter, so `free_quota_use_pct` stays null.

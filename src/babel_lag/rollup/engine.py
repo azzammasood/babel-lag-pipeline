@@ -1,5 +1,5 @@
-"""Core logic written once (`rollup/sql/NN_<table>.sql`), run by DuckDB (`free`) and Spark
-(`full`). Two functions differ between the engines and are written as tokens in the SQL:
+"""Core logic written once (`rollup/sql/NN_<table>.sql`), run by DuckDB (production) and
+Spark (the local stack). Two functions differ between the engines and are written as tokens:
 `EPOCH(ts)` (seconds since 1970) and `FROM_EPOCH(seconds)` (a UTC timestamp).
 The parity test runs both engines on the same fixtures and fails on any difference.
 """

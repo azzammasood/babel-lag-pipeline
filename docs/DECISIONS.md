@@ -2,6 +2,16 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-018 (2026-12-26) Databricks removed; one free stack
+- Context: every Lakeflow update has failed since 2026-11-15 with RESOURCE_EXHAUSTED (Free Edition
+  account, past a month end). The site ran on the free stack the whole time.
+- Choice (owner): remove Databricks altogether (Lakeflow, Unity Catalog, dbt-databricks, Asset
+  Bundle, the `full`/`free` probe and fallback). `babel run` replaces `babel profile check --run`.
+  Supersedes ADR-005, ADR-013 and ADR-014, and the `full` slots of ADR-015 and ADR-016.
+- Kept: Kafka and Spark in local Docker, and the DuckDB-vs-Spark parity test. `produced_by.profile`
+  and `fallback` stay in the v1 exports (always `free`, `false`) so readers don't break.
+- Older entries here, PROGRESS, the reviews and the spike report still describe Databricks as history.
+
 ## ADR-017 (2026-12-18) No maxlag on read-only Wikidata lookups
 - Measured: wbgetentities with `maxlag=5` was refused on every live-topic call 2026-12-13/14.
   The lag was Wikidata's query-service lag (408-6,811 s; type `wikibase-queryservice`), which

@@ -72,7 +72,7 @@ def push() -> dict[str, int]:
             om.put("/tags", {"classification": "BabelLag", "name": tag, "description": text})
         om.put("/services/databaseServices", {
             "name": SERVICE, "serviceType": "CustomDatabase",
-            "description": "Babel Lag lakehouse (Delta via delta-rs; Unity Catalog in full).",
+            "description": "Babel Lag lakehouse (Delta via delta-rs).",
             "connection": {"config": {"type": "CustomDatabase", "sourcePythonClass": "babel_lag"}},
         })  # fmt: skip
         om.put(

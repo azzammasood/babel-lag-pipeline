@@ -140,18 +140,18 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   dumps' name rule; `engines[]` counts successful stages only; `spreading.json` window filled;
   README and claims audit state that every publish since 2026-11-15 is `free` (Databricks
   blocked) and the measured ADR-016 cadence. Tests and lint green.
+- 2026-12-26 **Databricks removed (ADR-018, owner's decision):** one free stack, `babel run`; publish,
+  watchdog and backfill no longer take `want`; fallback issue script and spike workflow deleted.
 
 ## Next
 - Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items
-- Databricks workspace blocked by RESOURCE_EXHAUSTED since 2026-11-15: check the Free Edition
-  usage page in the workspace UI (quota reset, or a suspended workspace). No code change helps.
-  Steps: docs/databricks-debug.md.
+- Databricks is no longer used (ADR-018): the workspace, its token and the repo secrets can be deleted.
 - `BABEL_CONTACT_EMAIL` is not set in Actions: accepted by the owner 2026-12-26, not a to-do (the
   User-Agent still carries the repo URL).
 
-- Rotate the Databricks token and the OpenRouter key (both were pasted in chat); set a $0
+- Revoke the Databricks token and rotate the OpenRouter key (both were pasted in chat); set a $0
   credit limit on the OpenRouter key.
 - Compact Docker's virtual disk (admin). At project end: `uv run babel clean` (dry run), then
   `uv run babel clean --yes` to delete data/ (~7.9 GB) and the Compose stack; then remove .venv.
