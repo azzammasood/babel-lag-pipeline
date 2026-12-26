@@ -147,6 +147,9 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
 ## Owner items
 - Databricks workspace blocked by RESOURCE_EXHAUSTED since 2026-11-15: check the Free Edition
   usage page in the workspace UI (quota reset, or a suspended workspace). No code change helps.
+  Steps: docs/databricks-debug.md.
+- `BABEL_CONTACT_EMAIL` is not set in Actions: accepted by the owner 2026-12-26, not a to-do (the
+  User-Agent still carries the repo URL).
 
 - Rotate the Databricks token and the OpenRouter key (both were pasted in chat); set a $0
   credit limit on the OpenRouter key.
