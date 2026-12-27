@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.13"
 # dependencies = [
 #   "anyascii==0.3.3", "duckdb==2.0.1", "numpy==2.5.5", "onnxruntime==1.32.0",
-#   "safetensors==0.8.0", "scikit-learn==1.10.0", "tokenizers==1.0.1",
+#   "safetensors==0.8.0", "scikit-learn==1.10.0", "tokenizers==0.23.3",
 # ]
 # ///
 """AI spike, step 2: which encoder finds an article's English counterpart (docs/ai-design.md).
