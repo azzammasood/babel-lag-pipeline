@@ -1,0 +1,79 @@
+# AI spike (docs/ai-design.md): which open encoder finds an article's English counterpart, measured
+# on CPU runners. Manual, read-only, no secrets; the result is the `ai-spike-result` artifact.
+name: ai-spike
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-spike
+  cancel-in-progress: true
+
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: gh release download data-history-2026-10 --repo "$GITHUB_REPOSITORY" -p pages_enwiki.parquet
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: uv run --script scripts/spike/ai_encoders.py pool pages_enwiki.parquet
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-spike-pool
+          path: data/ai_spike/pool.parquet
+          retention-days: 7
+
+  run:
+    needs: pool
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [title, labse, e5-small]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ai-spike-pool
+          path: data/ai_spike
+      - run: uv run --script scripts/spike/ai_encoders.py run ${{ matrix.method }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-spike-run-${{ matrix.method }}
+          path: |
+            data/ai_spike/top_*.npy
+            data/ai_spike/info_*.json
+          retention-days: 7
+
+  score:
+    needs: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ai-spike-*
+          path: data/ai_spike
+          merge-multiple: true
+      - run: uv run --script scripts/spike/ai_encoders.py score
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-spike-result
+          path: data/ai_spike/result.json
+          retention-days: 30
