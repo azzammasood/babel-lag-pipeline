@@ -142,9 +142,15 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   blocked) and the measured ADR-016 cadence. Tests and lint green.
 - 2026-12-26 **Databricks removed (ADR-018, owner's decision):** one free stack, `babel run`; publish,
   watchdog and backfill no longer take `want`; fallback issue script and spike workflow deleted.
+- 2026-12-27 **AI features started** (docs/ai-design.md): evaluation rules written first; encoder spike
+  run in Actions (52146549871; the first run failed on the `tokenizers` 1.0 API). LaBSE + title
+  matching passed (hard recall@10 0.870 vs 0.561 for titles alone); weakest zu 0.543 (ADR-019).
+  Marathi's 24.5% unlinked articles are real, not a join fault.
 
 ## Next
-- Maintenance only: publish (watchdog-backed), weekly report, hourly site rebuild.
+- AI feature 1 (missing-link finder): narrow candidates in code, encode with LaBSE, check, then the
+  two backtests in docs/ai-design.md. Keep `data/staging/sitelinks` (the frozen November snapshot).
+- Maintenance: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items
 - Databricks is no longer used (ADR-018): the workspace, its token and the repo secrets can be deleted.

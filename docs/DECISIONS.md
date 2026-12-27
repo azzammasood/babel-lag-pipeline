@@ -2,6 +2,20 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-019 (2026-12-27) Encoder for the missing-link finder: LaBSE fused with title matching
+- Context: `docs/ai-design.md` set the test and pass marks before any run. Actions run 52146549871;
+  2,739 hard queries, 20 languages, 53,896 English titles (`docs/evidence/ai_encoder_spike.json`).
+- Hard recall@10: title baseline 0.561, multilingual-e5-small 0.636, e5 + title 0.743, LaBSE 0.835,
+  **LaBSE + title 0.870** (+0.310 over the baseline, 95% interval 0.293 to 0.326; low tier +0.237,
+  0.202 to 0.275). LaBSE + title beats e5 + title by 0.127 (0.114 to 0.141), so speed did not decide.
+- Choice: LaBSE (Apache-2.0, non-commercial use allowed), pinned in `config/ai_models.json`. The
+  fused list proposes candidates; LaBSE alone ranks first place better (recall@1 0.744 vs 0.619),
+  so its score feeds the checks.
+- Cost: 85.6 titles/s, 3.5 GB peak memory, 1.9 GB on disk on a 4-CPU runner. The 77,533 unlinked
+  articles take about 15 minutes (estimate); 17.8 million items would take about 58 hours
+  (estimate), so candidates must be narrowed in code before encoding.
+- `tokenizers` is pinned to 0.23.3: 1.0 dropped batch encoding, padding and truncation calls.
+
 ## ADR-018 (2026-12-26) Databricks removed; one free stack
 - Context: every Lakeflow update has failed since 2026-11-15 with RESOURCE_EXHAUSTED (Free Edition
   account, past a month end). The site ran on the free stack the whole time.

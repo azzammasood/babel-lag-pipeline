@@ -40,6 +40,21 @@ reported per language, family and tier, with the held-out group separate. Weak r
 - Limits: a retrieval test against English only, on articles somebody already linked, in a pool
   smaller than Wikidata. It ranks encoders; it does not measure feature 1's precision.
 
+### Spike result (2026-12-27, Actions run 52146549871, ADR-019)
+Passed: LaBSE + title. Hard recall@10 (2,739 queries, 53,896 titles):
+
+| Slice | n | title | e5-small | e5 + title | LaBSE | LaBSE + title |
+|---|---|---|---|---|---|---|
+| All | 2,739 | 0.561 | 0.636 | 0.743 | 0.835 | **0.870** |
+| High tier | 699 | 0.496 | 0.687 | 0.724 | 0.856 | 0.875 |
+| Mid tier | 1,461 | 0.606 | 0.677 | 0.798 | 0.875 | 0.911 |
+| Low tier | 579 | 0.525 | 0.473 | 0.627 | 0.710 | 0.762 |
+| Held out | 518 | 0.618 | 0.683 | 0.772 | 0.826 | 0.867 |
+
+Weakest with LaBSE + title: zu 0.543 (n 127), so 0.723 (101), cy 0.743 (109), yo 0.750 (40),
+sw 0.781 (64). e5-small alone is worse than title matching in the low tier. Every language:
+`docs/evidence/ai_encoder_spike.json`.
+
 ## Feature 1: missing-link finder
 - Two backtests. (a) Hide known links and recover them, with unlinkable queries mixed in (true
   item removed from the pool), so abstaining is scored. (b) Freeze the November 2026 sitelinks
