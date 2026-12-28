@@ -10,6 +10,10 @@ on:
         description: upload the report to the site-data release
         type: boolean
         default: true
+      groq_only:
+        description: skip the local model, to test the Groq fallback (at most 2 requests)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,6 +43,7 @@ jobs:
       - name: Published numbers
         run: gh release download site-data -p languages.json -p pipeline_metrics.json -D data/export/v1
       - name: Start the local model
+        if: ${{ !inputs.groq_only }}
         run: |
           set -euo pipefail
           conf() { uv run --no-sync python -c "import sys,yaml; print(yaml.safe_load(open('config/report.yml'))[sys.argv[1]][sys.argv[2]])" "$1" "$2"; }
