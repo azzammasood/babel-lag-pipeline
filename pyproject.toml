@@ -31,7 +31,7 @@ ai = [
     "onnxruntime==1.32.0",
     "safetensors==0.8.0",
     "scikit-learn==1.10.0",
-    "tokenizers==0.23.3",
+    "tokenizers==1.0.1",
 ]
 dev = [
     "pre-commit>=3.7",
