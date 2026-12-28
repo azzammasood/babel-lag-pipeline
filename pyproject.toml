@@ -25,6 +25,14 @@ dependencies = [
 babel = "babel_lag.cli:app"
 
 [dependency-groups]
+ai = [
+    "anyascii==0.3.3",
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
+    "safetensors==0.8.0",
+    "scikit-learn==1.10.0",
+    "tokenizers==0.23.3",
+]
 dev = [
     "pre-commit>=3.7",
     "pytest>=8.2",

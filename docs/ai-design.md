@@ -67,6 +67,31 @@ sw 0.781 (64). e5-small alone is worse than title matching in the low tier. Ever
 - Candidates are published with evidence and never merged into gold. Measured and corrected lag
   stand side by side.
 
+### Feature 1 details (fixed 2026-12-28, before any finder result)
+- **Queries:** every live, human-created article of the 20 languages without an item in the frozen
+  November sitelinks, plus up to 1,500 known links per language (half created since 2025).
+- **Pool:** items with a live English article (about 7 million), limited to item ids that existed in
+  November. Articles whose topic has no English article cannot be matched; that is a stated limit.
+- **Retrieval:** in 24 shards, the 10 best by LaBSE cosine and the 10 best by romanised title.
+- **Rule in code:** an item that already has an article in that language is never proposed.
+- **Score:** logistic regression on the cosine, the title score, their margins over the next
+  candidate, the best excluded candidate's lead, whether numbers agree, and whether the English
+  article is older. Fitted on known links of the 16 tuning languages only.
+- **Hidden test:** for half of the known links (by hash) the true item is removed, so the right
+  answer is "none". The cut-off is the lowest score with precision >= 0.95 on the tuning languages
+  (cross-validated) and never below 0.5, above the 0.90 target because real unlinked articles are
+  likely harder.
+- **Real test (the one that decides):** unlinked articles whose answer is known from outside:
+  (1) Content Translation's public record of the English source article; (2) articles that Wikidata
+  linked after the November dump, to an older item (a match) or a newer one (right answer "none").
+  Only article titles are kept from Content Translation; other namespaces are dropped on arrival.
+- **Pass, per language, all of:** at least 50 published candidates judged by the real test;
+  precision >= 0.90 with the lower 95% Wilson bound >= 0.80; and precision >= 0.90 on the hidden
+  test, because translations alone contain no "none" cases. Fewer than 50 judged is reported as
+  "not enough evidence", not as a pass.
+- **Not done:** shared links and categories (needs the link tables of every wiki), and the hand check
+  (needs readers of these languages); both are open.
+
 ## Feature 2: time to coverage
 - Event: an item gets its first eligible article in language L. Clock: from the item's first
   article anywhere. Right-censored at the cutoff. Features use only facts dated before it.

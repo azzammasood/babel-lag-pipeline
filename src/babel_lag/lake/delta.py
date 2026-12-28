@@ -181,7 +181,8 @@ def import_gold(src: Path) -> dict[str, int]:
         if refs != {"all"}:  # e.g. gold assembled before ADR-012: keep the current gold
             print(f"backfill gold skipped: reference_set {sorted(map(str, refs))} is not 'all'")
             return out
-    for table in ("gold_language_lag", "gold_language_demand", "gold_backtests", "gold_update_lag"):
+    for table in ("gold_language_lag", "gold_language_demand", "gold_backtests", "gold_update_lag",
+                  "gold_link_languages", "gold_link_candidates", "gold_link_eval"):  # fmt: skip
         f = src / f"{table}.parquet"
         if f.exists():
             import pyarrow.parquet as pq

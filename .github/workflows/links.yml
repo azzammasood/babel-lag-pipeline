@@ -1,0 +1,156 @@
+# Missing-link finder (docs/ai-design.md, feature 1): articles without a Wikidata item, matched to
+# the item they probably belong to. LaBSE runs here on CPU; no API key, $0. English title vectors
+# are cached in the release `data-ai-links`, so only the first run encodes the whole pool.
+# At most 12 shards at a time, so publish and the site always find a free runner.
+name: links
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: upload the results to the data-gold release (the next publish exports them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RELEASE: data-ai-links
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - &sync
+        run: uv python install && uv sync --frozen --no-dev --group ai
+      - run: |
+          gh release download data-history-2026-10 -p 'pages_*.parquet' -D "$RUNNER_TEMP/pages"
+          gh release download "$RELEASE" -p sitelinks_slice_2026-11.parquet -D "$RUNNER_TEMP"
+      - run: uv run --no-sync babel links prepare "$RUNNER_TEMP/pages" "$RUNNER_TEMP/sitelinks_slice_2026-11.parquet"
+        env:
+          BABEL_CONTACT_EMAIL: ${{ secrets.BABEL_CONTACT_EMAIL }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: links-inputs
+          path: data/links/*.parquet
+          compression-level: 0
+          retention-days: 7
+
+  truth:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - *checkout
+      - *uv
+      - *sync
+      - &inputs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: links-inputs
+          path: data/links
+      - run: uv run --no-sync babel links truth
+        env:
+          BABEL_CONTACT_EMAIL: ${{ secrets.BABEL_CONTACT_EMAIL }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: links-truth
+          path: data/links/truth.parquet
+          retention-days: 7
+
+  queries:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *uv
+      - *sync
+      - *inputs
+      - run: uv run --no-sync babel links queries
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: links-query-vectors
+          path: data/links/query_vectors.npy
+          retention-days: 7
+
+  shard:
+    needs: queries
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write  # vector cache in the release
+    strategy:
+      max-parallel: 12
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - *checkout
+      - *uv
+      - *sync
+      - *inputs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: links-query-vectors
+          path: data/links
+      - name: Cached vectors, if any
+        run: |
+          gh release download "$RELEASE" -p "vectors_*_$(printf %02d ${{ matrix.k }}).parquet" \
+            -D data/links || echo "no cache yet"
+      - run: uv run --no-sync babel links shard ${{ matrix.k }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: links-shard-${{ matrix.k }}
+          path: |
+            data/links/candidates_*.parquet
+            data/links/info_*.json
+          compression-level: 0
+          retention-days: 7
+      - name: Cache the vectors
+        run: gh release upload "$RELEASE" data/links/vectors_*.parquet --clobber
+
+  decide:
+    needs: [truth, shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write  # release `data-gold`
+    steps:
+      - *checkout
+      - *uv
+      - *sync
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: links-*
+          path: data/links
+          merge-multiple: true
+      - run: uv run --no-sync babel links decide
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result
+          path: |
+            data/links/gold/*.parquet
+            data/links/proposals_all.parquet
+            data/links/truth.parquet
+            data/links/summary.json
+            data/links/info_*.json
+          retention-days: 30
+      - if: inputs.publish
+        run: gh release upload data-gold data/links/gold/*.parquet --clobber

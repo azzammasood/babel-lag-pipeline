@@ -236,6 +236,55 @@ def backfill_assemble(days: int = 7) -> None:
     typer.echo(json.dumps(counts))
 
 
+links_app = typer.Typer(no_args_is_help=True, help="Missing-link finder (docs/ai-design.md).")
+app.add_typer(links_app, name="links")
+
+
+@links_app.command("prepare")
+def links_prepare(pages: Path, november: Path) -> None:
+    """Queries, pool and lag inputs from the page facts, the frozen links and the latest dump."""
+    from babel_lag.dumps.fetch import DOWNLOADS, download
+    from babel_lag.links.prepare import prepare
+    from babel_lag.policy import load_slice
+
+    name = "wikidatawiki-latest-wb_items_per_site.sql.gz"
+    dump = DOWNLOADS / "sitelinks-all.sql.gz"
+    download(f"{load_slice()['mirrors']['latest']}/wikidatawiki/latest/{name}", dump)
+    typer.echo(prepare(pages, november, dump))
+
+
+@links_app.command("truth")
+def links_truth() -> None:
+    """Answers known from outside: Content Translation sources and links added since."""
+    from babel_lag.links.truth import collect
+
+    typer.echo(collect())
+
+
+@links_app.command("queries")
+def links_queries() -> None:
+    """Encode the article titles once, for every shard."""
+    from babel_lag.links import OUT, retrieve
+
+    typer.echo(retrieve.encode_queries(retrieve.labse(OUT / "model")))
+
+
+@links_app.command("shard")
+def links_shard(k: int) -> None:
+    """Candidates from one shard of the pool."""
+    from babel_lag.links import OUT, retrieve
+
+    typer.echo(retrieve.shard(k, retrieve.labse(OUT / "model")))
+
+
+@links_app.command("decide")
+def links_decide() -> None:
+    """Score, test and accept candidates; writes the three gold_link tables."""
+    from babel_lag.links.decide import decide
+
+    typer.echo(decide())
+
+
 @app.command()
 def report() -> None:
     """Weekly Babel report: LLM prose over exported numbers, validated (local model, then Groq)."""
