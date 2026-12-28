@@ -155,6 +155,14 @@ def validate(text: str, f: dict[str, Any]) -> list[str]:
                 bad.append(f"ranking without a published list: {sent[:80]}")
             elif codes - set().union(*(lists[k] for k in named)):
                 bad.append(f"language not on the named ranking: {sent[:80]}")
+            elif len(named) == 1:  # from the top, in order, no gaps
+                said = list(dict.fromkeys(CODE.findall(sent)))
+                ranked = [r["language"] for r in f[named[0]]]
+                if said != ranked[: len(said)]:
+                    bad.append(
+                        f"{RANKS[named[0]]} must be told in this order without gaps: "
+                        + ", ".join(ranked)
+                    )
     return bad
 
 
@@ -255,6 +263,7 @@ def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
         "only then its own figures. Finish one language before naming the next.\n"
         "- Rank languages only by a list below, and give that list's name in the same sentence "
         "(largest by covered items, shortest median lag, longest median lag).\n"
+        "- Tell each list from its top, in order, without skipping a language.\n"
         "- No causes, explanations or advice.\n"
         "- Start with how many languages are measured.\n\n"
         "Facts:\n" + _brief(f)

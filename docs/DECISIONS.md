@@ -12,7 +12,7 @@ Newest first. Each: context, choice, why.
   2026-12-28; which plan the row describes was not explicit). The report moved to its own workflow,
   dispatched by publish at most once a day; before, a failing report was retried on every publish.
 - Stricter checks, needed with a small model: official language names (Wikimedia site matrix), and
-  each figure must belong to the language named last. The definition of lag, the limits and the live
+  each figure must belong to the language named last, and a ranking must follow its list without gaps. The definition of lag, the limits and the live
   event count are written by code: drafts left them out or misread them.
 - The model name pattern in `report_row.schema.json` still accepts `:free`, so the site can read the
   last OpenRouter report until a new one replaces it.
