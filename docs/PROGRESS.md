@@ -148,12 +148,12 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   Marathi's 24.5% unlinked articles are real, not a join fault.
 - 2026-12-28 **Weekly report off OpenRouter (ADR-020, owner's decision):** local Qwen3-4B first, then
   Groq (`report.yml`). Trials, not published: run 52234547098 rejected all 6 drafts (a truncated
-  number); 52235692936 rejected all 6 (a prompt fault). 52235315463 and 52236698295 passed first time. Groq
-  itself has not been called: `GROQ_API_KEY` is not set in this repo.
+  number); 52235692936 rejected all 6 (a prompt fault). 52235315463 and 52236698295 passed first time.
+  Groq-only test: run 52249918935 passed on the first request (52241402262 failed on a bad key, HTTP
+  401). The site accepts the new model names and is live (babel-lag-site 9088396). First published
+  report from this chain is due about 2026-12-30.
 
 ## Next
-- Site: accept the new model names in its `report_row.schema.json` and replace the OpenRouter text
-  **before** the next report is due (about 2026-12-30), or its build may fail.
 - AI feature 1 (missing-link finder): narrow candidates in code, encode with LaBSE, check, then the
   two backtests in docs/ai-design.md. Keep `data/staging/sitelinks` (the frozen November snapshot).
 - Maintenance: publish (watchdog-backed), weekly report, hourly site rebuild.
@@ -164,6 +164,6 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   User-Agent still carries the repo URL).
 
 - Revoke the Databricks token and delete the OpenRouter key and its repo secret (both were
-  pasted in chat; no longer used, ADR-020). Set `GROQ_API_KEY`; keep Groq on the Free plan.
+  pasted in chat; no longer used, ADR-020). Keep Groq on the Free plan.
 - Compact Docker's virtual disk (admin). At project end: `uv run babel clean` (dry run), then
   `uv run babel clean --yes` to delete data/ (~7.9 GB) and the Compose stack; then remove .venv.
