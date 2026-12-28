@@ -27,6 +27,9 @@ SOURCES = {
                   "url": "https://dumps.wikimedia.org/other/pageview_complete/", "terms": "CC0"},
     "wikidata_api": {"name": "Wikidata API (wbgetentities: article to item, CC0 data)",
                      "url": "https://www.wikidata.org/w/api.php", "terms": "CC0"},
+    "wikipedia_api": {"name": "Wikipedia APIs (article items, published translations; titles only)",
+                      "url": "https://www.mediawiki.org/wiki/API:Main_page",
+                      "terms": "CC BY-SA 4.0"},
     "eventstreams": {"name": "Wikimedia EventStreams (recentchange, revision-create, page-create)",
                      "url": "https://stream.wikimedia.org/v2/stream/",
                      "terms": "Wikimedia Foundation; see "
@@ -39,7 +42,13 @@ DATASETS = {
     "backtests": ("gold_backtests", ["history", "sitelinks"], "item"),
     "update_lag": ("gold_update_lag", ["history", "sitelinks"], "language"),
     "spreading": ("gold_live_spread", ["eventstreams", "wikidata_api"], "item"),
-}
+    # missing-link finder (docs/ai-design.md), a separate workflow
+    "link_languages": ("gold_link_languages", ["history", "sitelinks", "wikipedia_api"],
+                       "language"),
+    "link_candidates": ("gold_link_candidates", ["history", "sitelinks", "wikipedia_api"], "item"),
+    "link_eval": ("gold_link_eval", ["history", "sitelinks", "wikipedia_api"], "language"),
+}  # fmt: skip
+MAY_BE_EMPTY = {"spreading", "link_candidates"}  # nothing spreading, or no language passed
 
 
 BATCH_COLUMNS = {
@@ -47,6 +56,9 @@ BATCH_COLUMNS = {
     "update_lag": ("wiki", "items_with_event", "items_first", "items_followed", "updated_pct",
                    "median_follow_lag_days", "reference_set"),
     "spreading": ("item_id", "wiki", "created_at", "first_created_at", "lag_hours", "languages"),
+    "link_languages": None,  # None: the columns of its row schema
+    "link_candidates": None,
+    "link_eval": None,
 }  # fmt: skip
 
 
@@ -101,11 +113,14 @@ def write_all(produced: dict[str, Any], out: Path = EXPORT / "v1") -> dict[str, 
                 continue  # not computed yet: nothing to publish (never an empty file)
             src = delta.read(model).to_pylist()
             keep = BATCH_COLUMNS[dataset]
+            if keep is None:
+                schema = CONTRACTS / f"{dataset}_row.schema.json"
+                keep = json.loads(schema.read_text("utf-8"))["required"]
             raw = [{k: r[k] for k in keep} for r in src]
         else:
             raw = mart_rows(model)
         rows = [{k: _json(v) for k, v in r.items()} for r in raw]
-        if not rows and dataset != "spreading":  # (no topic spreading right now is a valid answer)
+        if not rows and dataset not in MAY_BE_EMPTY:
             # an empty export would overwrite the last good release asset
             raise RuntimeError(f"export {dataset}: 0 rows from {model}; nothing published")
         key = {"live": "hour", "spreading": "created_at"}.get(dataset)

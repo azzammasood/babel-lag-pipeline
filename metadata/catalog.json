@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-26T11:24:50.317031+00:00",
+ "generated_at": "2026-12-28T08:16:47.078075+00:00",
  "babel_version": "0.1.0",
  "completeness": {
-  "items": 208,
-  "documented": 208,
+  "items": 295,
+  "documented": 295,
   "documented_pct": 100.0
  },
  "datasets": [
@@ -1152,6 +1152,496 @@
      "type": null
     }
    ]
+  },
+  {
+   "name": "gold_link_languages",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_link_languages (release data-gold gold_link_languages.parquet)",
+   "description": "Missing-link finder per language: test results, status, and measured lag with and without the proposed links.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable, not reliable, or not enough evidence.",
+     "type": null
+    },
+    {
+     "name": "held_out",
+     "description": "True if this language was kept out of all fitting and tuning.",
+     "type": null
+    },
+    {
+     "name": "size_tier",
+     "description": "Wikipedia size tier: high, mid or low (docs/ai-design.md).",
+     "type": null
+    },
+    {
+     "name": "unlinked_articles",
+     "description": "Live, human-created articles without a Wikidata item in the November 2026 snapshot.",
+     "type": null
+    },
+    {
+     "name": "proposed",
+     "description": "Of those, articles with a candidate at or above the cut-off that are still unlinked today.",
+     "type": null
+    },
+    {
+     "name": "judged",
+     "description": "Candidates at or above the cut-off whose right answer is known from outside (real test).",
+     "type": null
+    },
+    {
+     "name": "judged_correct",
+     "description": "Judged candidates that match the outside answer.",
+     "type": null
+    },
+    {
+     "name": "precision",
+     "description": "Real test: share of judged candidates that are right (0-1).",
+     "type": null
+    },
+    {
+     "name": "precision_low",
+     "description": "Lower end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "precision_high",
+     "description": "Upper end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "recall",
+     "description": "Real test: share of articles with a findable answer that were matched to it (0-1).",
+     "type": null
+    },
+    {
+     "name": "recall_answers",
+     "description": "Real test: articles with a findable answer.",
+     "type": null
+    },
+    {
+     "name": "hidden_precision",
+     "description": "Hidden test: precision on known links, half of them with the true item removed (0-1).",
+     "type": null
+    },
+    {
+     "name": "hidden_recall",
+     "description": "Hidden test: share of findable hidden links recovered (0-1).",
+     "type": null
+    },
+    {
+     "name": "median_lag_days",
+     "description": "Measured median coverage lag in days, over items covered after another language.",
+     "type": null
+    },
+    {
+     "name": "median_lag_days_if_linked",
+     "description": "The same median if the proposed links were made; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Month of the frozen Wikidata links the candidates were made from.",
+     "type": null
+    },
+    {
+     "name": "model",
+     "description": "Encoder and pinned revision.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_link_languages",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/link_languages.json",
+   "description": "Missing-link finder per language: test results, status, and measured lag with and without the proposed links.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable, not reliable, or not enough evidence.",
+     "type": null
+    },
+    {
+     "name": "held_out",
+     "description": "True if this language was kept out of all fitting and tuning.",
+     "type": null
+    },
+    {
+     "name": "size_tier",
+     "description": "Wikipedia size tier: high, mid or low (docs/ai-design.md).",
+     "type": null
+    },
+    {
+     "name": "unlinked_articles",
+     "description": "Live, human-created articles without a Wikidata item in the November 2026 snapshot.",
+     "type": null
+    },
+    {
+     "name": "proposed",
+     "description": "Of those, articles with a candidate at or above the cut-off that are still unlinked today.",
+     "type": null
+    },
+    {
+     "name": "judged",
+     "description": "Candidates at or above the cut-off whose right answer is known from outside (real test).",
+     "type": null
+    },
+    {
+     "name": "judged_correct",
+     "description": "Judged candidates that match the outside answer.",
+     "type": null
+    },
+    {
+     "name": "precision",
+     "description": "Real test: share of judged candidates that are right (0-1).",
+     "type": null
+    },
+    {
+     "name": "precision_low",
+     "description": "Lower end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "precision_high",
+     "description": "Upper end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "recall",
+     "description": "Real test: share of articles with a findable answer that were matched to it (0-1).",
+     "type": null
+    },
+    {
+     "name": "recall_answers",
+     "description": "Real test: articles with a findable answer.",
+     "type": null
+    },
+    {
+     "name": "hidden_precision",
+     "description": "Hidden test: precision on known links, half of them with the true item removed (0-1).",
+     "type": null
+    },
+    {
+     "name": "hidden_recall",
+     "description": "Hidden test: share of findable hidden links recovered (0-1).",
+     "type": null
+    },
+    {
+     "name": "median_lag_days",
+     "description": "Measured median coverage lag in days, over items covered after another language.",
+     "type": null
+    },
+    {
+     "name": "median_lag_days_if_linked",
+     "description": "The same median if the proposed links were made; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Month of the frozen Wikidata links the candidates were made from.",
+     "type": null
+    },
+    {
+     "name": "model",
+     "description": "Encoder and pinned revision.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "gold_link_candidates",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_link_candidates (release data-gold gold_link_candidates.parquet)",
+   "description": "Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions with evidence.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "page_title",
+     "description": "Title of the unlinked article.",
+     "type": null
+    },
+    {
+     "name": "created_at",
+     "description": "Creation time of the unlinked article (UTC).",
+     "type": null
+    },
+    {
+     "name": "item_id",
+     "description": "Proposed Wikidata item number (a suggestion, never merged into the measures).",
+     "type": null
+    },
+    {
+     "name": "en_title",
+     "description": "Title of that item's English article.",
+     "type": null
+    },
+    {
+     "name": "score",
+     "description": "Estimated probability that the candidate is right (0-1).",
+     "type": null
+    },
+    {
+     "name": "cosine",
+     "description": "Similarity of the two titles by the multilingual encoder.",
+     "type": null
+    },
+    {
+     "name": "title_similarity",
+     "description": "Similarity of the romanised titles (0-1).",
+     "type": null
+    },
+    {
+     "name": "english_older",
+     "description": "True if the English article existed before the unlinked one.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_link_candidates",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/link_candidates.json",
+   "description": "Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions with evidence.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "page_title",
+     "description": "Title of the unlinked article.",
+     "type": null
+    },
+    {
+     "name": "created_at",
+     "description": "Creation time of the unlinked article (UTC).",
+     "type": null
+    },
+    {
+     "name": "item_id",
+     "description": "Proposed Wikidata item number (a suggestion, never merged into the measures).",
+     "type": null
+    },
+    {
+     "name": "en_title",
+     "description": "Title of that item's English article.",
+     "type": null
+    },
+    {
+     "name": "score",
+     "description": "Estimated probability that the candidate is right (0-1).",
+     "type": null
+    },
+    {
+     "name": "cosine",
+     "description": "Similarity of the two titles by the multilingual encoder.",
+     "type": null
+    },
+    {
+     "name": "title_similarity",
+     "description": "Similarity of the romanised titles (0-1).",
+     "type": null
+    },
+    {
+     "name": "english_older",
+     "description": "True if the English article existed before the unlinked one.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "gold_link_eval",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_link_eval (release data-gold gold_link_eval.parquet)",
+   "description": "Missing-link finder: precision and recall of every test by language, tier and family.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "test",
+     "description": "Which test: hidden or real (all, Content Translation only, linked later only), with or without the encoder.",
+     "type": null
+    },
+    {
+     "name": "slice",
+     "description": "All languages, held-out languages, a size tier, a language family, or one wiki.",
+     "type": null
+    },
+    {
+     "name": "queries",
+     "description": "Articles tested.",
+     "type": null
+    },
+    {
+     "name": "published",
+     "description": "Articles with a candidate at or above the cut-off.",
+     "type": null
+    },
+    {
+     "name": "correct",
+     "description": "Candidates that match the known answer.",
+     "type": null
+    },
+    {
+     "name": "precision",
+     "description": "Share of published candidates that are right (0-1).",
+     "type": null
+    },
+    {
+     "name": "precision_low",
+     "description": "Lower end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "precision_high",
+     "description": "Upper end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "answerable",
+     "description": "Articles whose right item could be found (in the pool, not taken).",
+     "type": null
+    },
+    {
+     "name": "recall",
+     "description": "Share of answerable articles matched to the right item (0-1).",
+     "type": null
+    },
+    {
+     "name": "recall_low",
+     "description": "Lower end of the 95% Wilson interval of recall.",
+     "type": null
+    },
+    {
+     "name": "recall_high",
+     "description": "Upper end of the 95% Wilson interval of recall.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_link_eval",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/link_eval.json",
+   "description": "Missing-link finder: precision and recall of every test by language, tier and family.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "test",
+     "description": "Which test: hidden or real (all, Content Translation only, linked later only), with or without the encoder.",
+     "type": null
+    },
+    {
+     "name": "slice",
+     "description": "All languages, held-out languages, a size tier, a language family, or one wiki.",
+     "type": null
+    },
+    {
+     "name": "queries",
+     "description": "Articles tested.",
+     "type": null
+    },
+    {
+     "name": "published",
+     "description": "Articles with a candidate at or above the cut-off.",
+     "type": null
+    },
+    {
+     "name": "correct",
+     "description": "Candidates that match the known answer.",
+     "type": null
+    },
+    {
+     "name": "precision",
+     "description": "Share of published candidates that are right (0-1).",
+     "type": null
+    },
+    {
+     "name": "precision_low",
+     "description": "Lower end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "precision_high",
+     "description": "Upper end of the 95% Wilson interval of precision.",
+     "type": null
+    },
+    {
+     "name": "answerable",
+     "description": "Articles whose right item could be found (in the pool, not taken).",
+     "type": null
+    },
+    {
+     "name": "recall",
+     "description": "Share of answerable articles matched to the right item (0-1).",
+     "type": null
+    },
+    {
+     "name": "recall_low",
+     "description": "Lower end of the 95% Wilson interval of recall.",
+     "type": null
+    },
+    {
+     "name": "recall_high",
+     "description": "Upper end of the 95% Wilson interval of recall.",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "wikipedia_api",
+   "layer": "source",
+   "namespace": "https://wikipedia.org",
+   "physical": "w/api.php?action=query (pageprops, cxpublishedtranslations)",
+   "description": "Wikipedia APIs, outside answers for the missing-link finder: an article's Wikidata item today, and the English source of published translations (titles only, 1 call per second).",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": []
   },
   {
    "name": "mart_language_index",

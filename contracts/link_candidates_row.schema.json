@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "link_candidates row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wiki",
+    "page_title",
+    "created_at",
+    "item_id",
+    "en_title",
+    "score",
+    "cosine",
+    "title_similarity",
+    "english_older"
+  ],
+  "properties": {
+    "wiki": {
+      "type": "string",
+      "pattern": "^[a-z_]+wiki$"
+    },
+    "page_title": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "item_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "en_title": {
+      "type": "string"
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "cosine": {
+      "type": "number"
+    },
+    "title_similarity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "english_older": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: babel-lag-gold-link-eval
+name: gold_link_eval
+version: 1.0.0
+status: active
+domain: knowledge-spread
+dataProduct: babel-lag
+description:
+  purpose: 'Missing-link finder: precision and recall of every test by language, tier and family.'
+  usage: Aggregates for the Babel Lag site and method; never per-editor analysis.
+  limitations: Wikipedia only; milestone 2 covers a 20-language slice (ADR-007).
+team:
+- username: babel-lag
+  role: owner
+servers:
+- server: local
+  type: local
+  format: delta
+  path: data/lake/gold/gold_link_eval
+schema:
+- name: gold_link_eval
+  physicalName: gold_link_eval
+  physicalType: table
+  logicalType: object
+  description: 'Missing-link finder: precision and recall of every test by language, tier and family.'
+  tags:
+  - gold
+  - public-aggregate
+  properties:
+  - name: test
+    logicalType: string
+    physicalType: string
+    description: 'Which test: hidden or real (all, Content Translation only, linked later only), with
+      or without the encoder.'
+    classification: public
+  - name: slice
+    logicalType: string
+    physicalType: string
+    description: All languages, held-out languages, a size tier, a language family, or one wiki.
+    classification: public
+  - name: queries
+    logicalType: string
+    physicalType: string
+    description: Articles tested.
+    classification: public
+  - name: published
+    logicalType: string
+    physicalType: string
+    description: Articles with a candidate at or above the cut-off.
+    classification: public
+  - name: correct
+    logicalType: string
+    physicalType: string
+    description: Candidates that match the known answer.
+    classification: public
+  - name: precision
+    logicalType: string
+    physicalType: string
+    description: Share of published candidates that are right (0-1).
+    classification: public
+  - name: precision_low
+    logicalType: string
+    physicalType: string
+    description: Lower end of the 95% Wilson interval of precision.
+    classification: public
+  - name: precision_high
+    logicalType: string
+    physicalType: string
+    description: Upper end of the 95% Wilson interval of precision.
+    classification: public
+  - name: answerable
+    logicalType: string
+    physicalType: string
+    description: Articles whose right item could be found (in the pool, not taken).
+    classification: public
+  - name: recall
+    logicalType: string
+    physicalType: string
+    description: Share of answerable articles matched to the right item (0-1).
+    classification: public
+  - name: recall_low
+    logicalType: string
+    physicalType: string
+    description: Lower end of the 95% Wilson interval of recall.
+    classification: public
+  - name: recall_high
+    logicalType: string
+    physicalType: string
+    description: Upper end of the 95% Wilson interval of recall.
+    classification: public
+slaProperties:
+- property: frequency
+  value: 44640
+  unit: m
+tags:
+- babel-lag
+- gold
+customProperties:
+- property: license
+  value: CC0 (Wikimedia)
+- property: containsPersonalData
+  value: 'false'

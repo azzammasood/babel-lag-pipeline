@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "link_eval row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "test",
+    "slice",
+    "queries",
+    "published",
+    "correct",
+    "precision",
+    "precision_low",
+    "precision_high",
+    "answerable",
+    "recall",
+    "recall_low",
+    "recall_high"
+  ],
+  "properties": {
+    "test": {
+      "type": "string"
+    },
+    "slice": {
+      "type": "string"
+    },
+    "queries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "published": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "correct": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "precision": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "precision_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "precision_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "answerable": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recall": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

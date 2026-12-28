@@ -41,6 +41,9 @@ DESCRIPTIONS = {
     "gold_language_demand": "Own pageviews and the demand-without-supply proxy per language.",
     "gold_backtests": "Backtests: per-language creation lag of the published backtest items.",
     "gold_update_lag": "Update lag per language on the slice (edit bursts after a first burst).",
+    "gold_link_languages": "Missing-link finder: tests, status and corrected lag per language.",
+    "gold_link_candidates": "Missing-link finder: proposed items for unlinked articles.",
+    "gold_link_eval": "Missing-link finder: every test by language, tier and family.",
 }
 
 

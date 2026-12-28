@@ -1,19 +1,23 @@
 """Missing-link finder end to end on made-up articles, with a stand-in encoder (no download)."""
 
 import gzip
+import json
 import random
 import zlib
 from datetime import UTC, datetime, timedelta
 
 import duckdb
+import jsonschema
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from babel_lag.export.site import _json
 from babel_lag.links import SHARDS, retrieve
 from babel_lag.links.decide import decide, wilson
 from babel_lag.links.prepare import prepare
 from babel_lag.links.truth import SCHEMA
+from babel_lag.paths import CONTRACTS
 
 
 def _encode(texts):
@@ -87,6 +91,11 @@ def test_links_end_to_end(tmp_path):
     assert not any(t.startswith("Redirect") for _, t in listed)
     taken = {(r["wiki"], r["item_id"]) for r in november}
     assert not any((w, item) in taken for (w, _), item in listed.items())
+    for name in ("link_languages", "link_candidates", "link_eval"):  # what publish will export
+        schema = json.loads((CONTRACTS / f"{name}_row.schema.json").read_text("utf-8"))
+        rows = pq.read_table(out / f"gold/gold_{name}.parquet").to_pylist()
+        for row in rows:
+            jsonschema.validate({k: _json(v) for k, v in row.items()}, schema)
     lag = duckdb.sql("SELECT median_lag_days, median_lag_days_if_linked FROM "
                      f"'{(out / 'gold/gold_link_languages.parquet').as_posix()}'").fetchall()  # fmt: skip
     assert all(b > a for a, b in lag)  # the missing articles are the newest ones here

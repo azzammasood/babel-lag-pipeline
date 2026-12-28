@@ -334,3 +334,131 @@ datasets:
       human_article_edits: Non-bot article edits.
       new_articles: Non-bot new articles.
       bot_events: Bot events.
+  - name: gold_link_languages
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_link_languages (release data-gold gold_link_languages.parquet)
+    description: 'Missing-link finder per language: test results, status, and measured lag with and without the proposed links.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      status: 'Result of the pass marks fixed beforehand: reliable, not reliable, or not enough evidence.'
+      held_out: True if this language was kept out of all fitting and tuning.
+      size_tier: 'Wikipedia size tier: high, mid or low (docs/ai-design.md).'
+      unlinked_articles: Live, human-created articles without a Wikidata item in the November 2026 snapshot.
+      proposed: Of those, articles with a candidate at or above the cut-off that are still unlinked today.
+      judged: Candidates at or above the cut-off whose right answer is known from outside (real test).
+      judged_correct: Judged candidates that match the outside answer.
+      precision: 'Real test: share of judged candidates that are right (0-1).'
+      precision_low: Lower end of the 95% Wilson interval of precision.
+      precision_high: Upper end of the 95% Wilson interval of precision.
+      recall: 'Real test: share of articles with a findable answer that were matched to it (0-1).'
+      recall_answers: 'Real test: articles with a findable answer.'
+      hidden_precision: 'Hidden test: precision on known links, half of them with the true item removed (0-1).'
+      hidden_recall: 'Hidden test: share of findable hidden links recovered (0-1).'
+      median_lag_days: Measured median coverage lag in days, over items covered after another language.
+      median_lag_days_if_linked: The same median if the proposed links were made; only for reliable languages.
+      snapshot: Month of the frozen Wikidata links the candidates were made from.
+      model: Encoder and pinned revision.
+  - name: export_link_languages
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/link_languages.json
+    description: 'Missing-link finder per language: test results, status, and measured lag with and without the proposed links.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      status: 'Result of the pass marks fixed beforehand: reliable, not reliable, or not enough evidence.'
+      held_out: True if this language was kept out of all fitting and tuning.
+      size_tier: 'Wikipedia size tier: high, mid or low (docs/ai-design.md).'
+      unlinked_articles: Live, human-created articles without a Wikidata item in the November 2026 snapshot.
+      proposed: Of those, articles with a candidate at or above the cut-off that are still unlinked today.
+      judged: Candidates at or above the cut-off whose right answer is known from outside (real test).
+      judged_correct: Judged candidates that match the outside answer.
+      precision: 'Real test: share of judged candidates that are right (0-1).'
+      precision_low: Lower end of the 95% Wilson interval of precision.
+      precision_high: Upper end of the 95% Wilson interval of precision.
+      recall: 'Real test: share of articles with a findable answer that were matched to it (0-1).'
+      recall_answers: 'Real test: articles with a findable answer.'
+      hidden_precision: 'Hidden test: precision on known links, half of them with the true item removed (0-1).'
+      hidden_recall: 'Hidden test: share of findable hidden links recovered (0-1).'
+      median_lag_days: Measured median coverage lag in days, over items covered after another language.
+      median_lag_days_if_linked: The same median if the proposed links were made; only for reliable languages.
+      snapshot: Month of the frozen Wikidata links the candidates were made from.
+      model: Encoder and pinned revision.
+  - name: gold_link_candidates
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_link_candidates (release data-gold gold_link_candidates.parquet)
+    description: Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions with evidence.
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      page_title: Title of the unlinked article.
+      created_at: Creation time of the unlinked article (UTC).
+      item_id: Proposed Wikidata item number (a suggestion, never merged into the measures).
+      en_title: Title of that item's English article.
+      score: Estimated probability that the candidate is right (0-1).
+      cosine: Similarity of the two titles by the multilingual encoder.
+      title_similarity: Similarity of the romanised titles (0-1).
+      english_older: True if the English article existed before the unlinked one.
+  - name: export_link_candidates
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/link_candidates.json
+    description: Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions with evidence.
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      page_title: Title of the unlinked article.
+      created_at: Creation time of the unlinked article (UTC).
+      item_id: Proposed Wikidata item number (a suggestion, never merged into the measures).
+      en_title: Title of that item's English article.
+      score: Estimated probability that the candidate is right (0-1).
+      cosine: Similarity of the two titles by the multilingual encoder.
+      title_similarity: Similarity of the romanised titles (0-1).
+      english_older: True if the English article existed before the unlinked one.
+  - name: gold_link_eval
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_link_eval (release data-gold gold_link_eval.parquet)
+    description: 'Missing-link finder: precision and recall of every test by language, tier and family.'
+    freshness_sla: monthly
+    columns:
+      test: 'Which test: hidden or real (all, Content Translation only, linked later only), with or without the encoder.'
+      slice: All languages, held-out languages, a size tier, a language family, or one wiki.
+      queries: Articles tested.
+      published: Articles with a candidate at or above the cut-off.
+      correct: Candidates that match the known answer.
+      precision: Share of published candidates that are right (0-1).
+      precision_low: Lower end of the 95% Wilson interval of precision.
+      precision_high: Upper end of the 95% Wilson interval of precision.
+      answerable: Articles whose right item could be found (in the pool, not taken).
+      recall: Share of answerable articles matched to the right item (0-1).
+      recall_low: Lower end of the 95% Wilson interval of recall.
+      recall_high: Upper end of the 95% Wilson interval of recall.
+  - name: export_link_eval
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/link_eval.json
+    description: 'Missing-link finder: precision and recall of every test by language, tier and family.'
+    freshness_sla: monthly
+    columns:
+      test: 'Which test: hidden or real (all, Content Translation only, linked later only), with or without the encoder.'
+      slice: All languages, held-out languages, a size tier, a language family, or one wiki.
+      queries: Articles tested.
+      published: Articles with a candidate at or above the cut-off.
+      correct: Candidates that match the known answer.
+      precision: Share of published candidates that are right (0-1).
+      precision_low: Lower end of the 95% Wilson interval of precision.
+      precision_high: Upper end of the 95% Wilson interval of precision.
+      answerable: Articles whose right item could be found (in the pool, not taken).
+      recall: Share of answerable articles matched to the right item (0-1).
+      recall_low: Lower end of the 95% Wilson interval of recall.
+      recall_high: Upper end of the 95% Wilson interval of recall.
+  - name: wikipedia_api
+    layer: source
+    namespace: https://wikipedia.org
+    physical: w/api.php?action=query (pageprops, cxpublishedtranslations)
+    description: 'Wikipedia APIs, outside answers for the missing-link finder: an article''s Wikidata item today, and the English source of published translations (titles only, 1 call per second).'
+    freshness_sla: monthly

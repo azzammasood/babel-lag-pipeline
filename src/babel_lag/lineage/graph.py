@@ -48,6 +48,13 @@ JOBS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "export_update_lag": (("gold_update_lag",), ("export_update_lag",)),
     "rollup_gold_live_spread": (("silver_live_events", "wikidata_api"), ("gold_live_spread",)),
     "export_spreading": (("gold_live_spread",), ("export_spreading",)),
+    "links_decide": (
+        ("silver_page_creations", "silver_sitelinks", "wikipedia_api"),
+        ("gold_link_languages", "gold_link_candidates", "gold_link_eval"),
+    ),
+    "export_link_languages": (("gold_link_languages",), ("export_link_languages",)),
+    "export_link_candidates": (("gold_link_candidates",), ("export_link_candidates",)),
+    "export_link_eval": (("gold_link_eval",), ("export_link_eval",)),
 }
 
 # output dataset -> {output column: [(input dataset, input column), ...]}

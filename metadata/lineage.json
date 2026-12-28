@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T11:24:50.317031+00:00",
+ "generated_at": "2026-12-28T08:16:47.078075+00:00",
  "nodes": [
   {
    "id": "eventstreams",
@@ -132,6 +132,41 @@
    "layer": "export"
   },
   {
+   "id": "gold_link_languages",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_link_languages",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "gold_link_candidates",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_link_candidates",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "gold_link_eval",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_link_eval",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "wikipedia_api",
+   "kind": "dataset",
+   "layer": "source"
+  },
+  {
    "id": "job:collect_live",
    "kind": "job",
    "layer": "job"
@@ -232,6 +267,26 @@
    "layer": "job"
   },
   {
+   "id": "job:links_decide",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_link_languages",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_link_candidates",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_link_eval",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
    "id": "dbt:mart_language_index",
    "kind": "dbt_model",
    "layer": "dbt"
@@ -296,6 +351,18 @@
    "to": "job:export_languages"
   },
   {
+   "from": "gold_link_candidates",
+   "to": "job:export_link_candidates"
+  },
+  {
+   "from": "gold_link_eval",
+   "to": "job:export_link_eval"
+  },
+  {
+   "from": "gold_link_languages",
+   "to": "job:export_link_languages"
+  },
+  {
    "from": "gold_live_activity",
    "to": "dbt:mart_live_hourly"
   },
@@ -328,6 +395,18 @@
    "to": "export_languages"
   },
   {
+   "from": "job:export_link_candidates",
+   "to": "export_link_candidates"
+  },
+  {
+   "from": "job:export_link_eval",
+   "to": "export_link_eval"
+  },
+  {
+   "from": "job:export_link_languages",
+   "to": "export_link_languages"
+  },
+  {
    "from": "job:export_live",
    "to": "export_live"
   },
@@ -354,6 +433,18 @@
   {
    "from": "job:ingest_bronze_live",
    "to": "bronze_live_events"
+  },
+  {
+   "from": "job:links_decide",
+   "to": "gold_link_candidates"
+  },
+  {
+   "from": "job:links_decide",
+   "to": "gold_link_eval"
+  },
+  {
+   "from": "job:links_decide",
+   "to": "gold_link_languages"
   },
   {
    "from": "job:rollup_gold_backtests",
@@ -421,6 +512,10 @@
   },
   {
    "from": "silver_page_creations",
+   "to": "job:links_decide"
+  },
+  {
+   "from": "silver_page_creations",
    "to": "job:rollup_gold_coverage_lag"
   },
   {
@@ -441,6 +536,10 @@
   },
   {
    "from": "silver_sitelinks",
+   "to": "job:links_decide"
+  },
+  {
+   "from": "silver_sitelinks",
    "to": "job:rollup_gold_coverage_lag"
   },
   {
@@ -458,6 +557,10 @@
   {
    "from": "wikidata_sitelinks_dump",
    "to": "job:fetch_sitelinks"
+  },
+  {
+   "from": "wikipedia_api",
+   "to": "job:links_decide"
   }
  ],
  "columns": [

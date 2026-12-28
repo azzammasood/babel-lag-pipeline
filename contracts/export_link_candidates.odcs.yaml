@@ -1,0 +1,89 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: babel-lag-export-link-candidates
+name: export_link_candidates
+version: 1.0.0
+status: active
+domain: knowledge-spread
+dataProduct: babel-lag
+description:
+  purpose: Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions
+    with evidence.
+  usage: Aggregates for the Babel Lag site and method; never per-editor analysis.
+  limitations: Wikipedia only; milestone 2 covers a 20-language slice (ADR-007).
+team:
+- username: babel-lag
+  role: owner
+servers:
+- server: local
+  type: local
+  format: delta
+  path: export/v1/link_candidates.json
+schema:
+- name: export_link_candidates
+  physicalName: export_link_candidates
+  physicalType: table
+  logicalType: object
+  description: Proposed Wikidata items for unlinked articles, in languages that passed the tests; suggestions
+    with evidence.
+  tags:
+  - export
+  - public-aggregate
+  properties:
+  - name: wiki
+    logicalType: string
+    physicalType: string
+    description: Language edition (wiki database name).
+    classification: public
+  - name: page_title
+    logicalType: string
+    physicalType: string
+    description: Title of the unlinked article.
+    classification: public
+  - name: created_at
+    logicalType: string
+    physicalType: string
+    description: Creation time of the unlinked article (UTC).
+    classification: public
+  - name: item_id
+    logicalType: string
+    physicalType: string
+    description: Proposed Wikidata item number (a suggestion, never merged into the measures).
+    classification: public
+  - name: en_title
+    logicalType: string
+    physicalType: string
+    description: Title of that item's English article.
+    classification: public
+  - name: score
+    logicalType: string
+    physicalType: string
+    description: Estimated probability that the candidate is right (0-1).
+    classification: public
+  - name: cosine
+    logicalType: string
+    physicalType: string
+    description: Similarity of the two titles by the multilingual encoder.
+    classification: public
+  - name: title_similarity
+    logicalType: string
+    physicalType: string
+    description: Similarity of the romanised titles (0-1).
+    classification: public
+  - name: english_older
+    logicalType: string
+    physicalType: string
+    description: True if the English article existed before the unlinked one.
+    classification: public
+slaProperties:
+- property: frequency
+  value: 44640
+  unit: m
+tags:
+- babel-lag
+- export
+customProperties:
+- property: license
+  value: CC0 (Wikimedia)
+- property: containsPersonalData
+  value: 'false'

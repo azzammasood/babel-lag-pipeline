@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "link_languages row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wiki",
+    "status",
+    "held_out",
+    "size_tier",
+    "unlinked_articles",
+    "proposed",
+    "judged",
+    "judged_correct",
+    "precision",
+    "precision_low",
+    "precision_high",
+    "recall",
+    "recall_answers",
+    "hidden_precision",
+    "hidden_recall",
+    "median_lag_days",
+    "median_lag_days_if_linked",
+    "snapshot",
+    "model"
+  ],
+  "properties": {
+    "wiki": {
+      "type": "string",
+      "pattern": "^[a-z_]+wiki$"
+    },
+    "status": {
+      "enum": [
+        "reliable",
+        "not reliable",
+        "not enough evidence"
+      ]
+    },
+    "held_out": {
+      "type": "boolean"
+    },
+    "size_tier": {
+      "type": "string"
+    },
+    "unlinked_articles": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "proposed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "judged": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "judged_correct": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "precision": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "precision_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "precision_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall_answers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hidden_precision": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "hidden_recall": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "median_lag_days": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "median_lag_days_if_linked": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "snapshot": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    }
+  }
+}
