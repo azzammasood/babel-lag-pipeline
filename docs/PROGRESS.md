@@ -148,7 +148,7 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   Marathi's 24.5% unlinked articles are real, not a join fault.
 - 2026-12-28 **Weekly report off OpenRouter (ADR-020, owner's decision):** local Qwen3-4B first, then
   Groq (`report.yml`). Trials, not published: run 52234547098 rejected all 6 drafts (a truncated
-  number); after clearer facts and stricter checks run 52235315463 passed on the first draft. Groq
+  number); 52235692936 rejected all 6 (a prompt fault). 52235315463 and 52236698295 passed first time. Groq
   itself has not been called: `GROQ_API_KEY` is not set in this repo.
 
 ## Next

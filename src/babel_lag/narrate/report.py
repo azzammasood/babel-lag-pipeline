@@ -30,12 +30,6 @@ NUM = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 
 MIN_ITEMS = 10_000  # lag rankings only among languages with at least this many covered items
-CAVEAT = (  # added by code: a model may leave it out
-    "Median lag is the typical wait between a topic's earliest article in any language and the "
-    "language's own article. Lag is measured on Wikipedia only, and the lag lists "
-    "include only languages with at least "
-    f"{MIN_ITEMS:,} covered items."
-)
 RANKS = {  # list key -> phrase a sentence must contain to rank languages
     "largest_by_covered_items": "largest by covered items",
     "shortest_median_lag": "shortest median lag",
@@ -87,7 +81,6 @@ def _brief(f: dict[str, Any]) -> str:
     """The facts as lines the model can copy."""
     out = [
         f"Languages measured: {f['languages_total']:,}",
-        f"Live Wikipedia events this project has processed so far: {f['live_events_total']:,}",
     ]
     for key, phrase in RANKS.items():
         out.append(f"\nList: {phrase}")
@@ -99,6 +92,16 @@ def _brief(f: dict[str, Any]) -> str:
                 + (f", median lag {lag:,} days" if lag is not None else "")
             )
     return "\n".join(out)
+
+
+def _closing(f: dict[str, Any]) -> str:
+    """Definitions and limits, written by code: models left them out or misread them."""
+    return (
+        "Median lag is the typical wait between a topic's earliest article in any language and the "
+        "language's own article. Lag is measured on Wikipedia only, and the lag lists include only "
+        f"languages with at least {MIN_ITEMS:,} covered items. The project has also read "
+        f"{f['live_events_total']:,} live Wikipedia events so far."
+    )
 
 
 def _allowed(f: Any) -> set[str]:
@@ -216,7 +219,7 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
                 break
             choice = r.json()["choices"][0]
             text = re.sub(r"<think>.*?</think>", "", choice["message"]["content"] or "", flags=re.S)
-            text = f"{text.strip()} {CAVEAT}" if text.strip() else ""
+            text = f"{text.strip()} {_closing(f)}" if text.strip() else ""
             bad = validate(text, f) if text else ["empty answer"]
             if choice.get("finish_reason") == "length":
                 bad.append("cut off: too long")
@@ -225,7 +228,7 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
                 return text, p["label"]
             print(f"{p['label']} request {attempt}: rejected: {bad[:5]}")
             fix = (
-                f"\n\nYour previous draft:\n{text.removesuffix(CAVEAT)}\n\n"
+                f"\n\nYour previous draft:\n{text.removesuffix(_closing(f))}\n\n"
                 "It was rejected because: "
                 + "; ".join(bad[:8])
                 + ".\nWrite the whole report again with these fixed. Return only the report."
@@ -243,8 +246,8 @@ def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
     cache = DATA / "narrate" / f"{digest}.json"
     doc = json.loads(cache.read_text("utf-8")) if cache.exists() else None
     prompt = (
-        "Write a short weekly report (120-180 words, plain prose, no headings or lists) on how new "
-        "knowledge reaches Wikipedia language editions, using only the facts below.\n"
+        "Write a short weekly report (100-160 words, plain prose, no headings or lists) that "
+        "compares Wikipedia language editions by coverage and median lag, using only these facts.\n"
         "Rules:\n"
         "- Copy every number exactly as written, with all its digits and decimals. Do not compute, "
         "round or add numbers, write numbers as words, or write dates.\n"
