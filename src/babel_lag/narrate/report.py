@@ -2,8 +2,9 @@
 never computes. $0: an open model on this machine first (`BABEL_LOCAL_LLM_URL`, a llama.cpp server),
 then Groq's free plan (`GROQ_API_KEY`) if no local text passes (config/report.yml, ADR-020).
 
-Validation: every number in the prose must appear in the facts handed to the model (after
-rounding to the precision shown), every language code must be in the facts, and ranking words
+Validation: every number must be one of the facts of the language named just before it (after
+rounding to the precision shown) or a global fact, every language must be written with its
+official name and code (config/language_names.json, from Wikimedia's site matrix), and ranking words
 are allowed only in a sentence naming one of the rankings computed here (and only for languages
 on it). A report failing any check is rejected, not cached and not published.
 Cached by the hash of the facts, so an unchanged week costs no call. With neither variable set
@@ -46,7 +47,7 @@ WORD_NUM = re.compile(
     r"thousands?|millions?|billions?|half|twice|double|triple)\b",
     re.IGNORECASE,
 )
-CODE = re.compile(r"\(([a-z][a-z-]*)\)")
+CODE = re.compile(r"\(([a-z][a-z_-]*)\)")
 
 
 def facts() -> dict[str, Any]:
@@ -54,7 +55,11 @@ def facts() -> dict[str, Any]:
     langs = json.loads((EXPORT / "v1" / "languages.json").read_text("utf-8"))
     metrics = json.loads((EXPORT / "v1" / "pipeline_metrics.json").read_text("utf-8"))
     keep = ("language", "items_covered", "coverage_pct", "median_lag_days")
-    rows = [{k: r[k] for k in keep} for r in langs["rows"]]
+    names = json.loads((CONFIG / "language_names.json").read_text("utf-8"))
+    rows = [
+        {"name": names.get(r["language"], r["language"]), **{k: r[k] for k in keep}}
+        for r in langs["rows"]
+    ]
     by_items = sorted(rows, key=lambda r: (-r["items_covered"], r["language"]))
     lagged = sorted(
         (r for r in rows if r["items_covered"] >= MIN_ITEMS and r["median_lag_days"] is not None),
@@ -72,7 +77,26 @@ def facts() -> dict[str, Any]:
     }
 
 
-def _allowed(f: dict[str, Any]) -> set[str]:
+def _brief(f: dict[str, Any]) -> str:
+    """The facts as lines the model can copy."""
+    out = [
+        f"Languages measured: {f['languages_total']:,}",
+        f"Live edit events processed: {f['live_events_total']:,}",
+        f"The two lag lists include only languages with at least {MIN_ITEMS:,} covered items.",
+    ]
+    for key, phrase in RANKS.items():
+        out.append(f"\nList: {phrase}")
+        for r in f[key]:
+            lag = r["median_lag_days"]
+            out.append(
+                f"- {r['name']} ({r['language']}): {r['items_covered']:,} covered items, "
+                f"{r['coverage_pct']}% coverage"
+                + (f", median lag {lag:,} days" if lag is not None else "")
+            )
+    return "\n".join(out)
+
+
+def _allowed(f: Any) -> set[str]:
     out: set[str] = set()
 
     def walk(v: Any) -> None:
@@ -93,11 +117,20 @@ def _allowed(f: dict[str, Any]) -> set[str]:
 
 
 def validate(text: str, f: dict[str, Any]) -> list[str]:
-    """Problems in the prose (empty list = valid): numbers not in the facts, language codes not
-    in the facts, and ranking words outside a sentence that names a published ranking, or that
-    rank a language not on that ranking."""
-    allowed = _allowed(f)
-    bad = [n for n in NUM.findall(text) if n.replace(",", "") not in allowed]
+    """Problems in the prose (empty list = valid): numbers that are not facts of the language named
+    last, wrong language names, language codes not in the facts, and ranking words outside a
+    sentence that names a published ranking, or that rank a language not on that ranking."""
+    rows = {r["language"]: r for k in RANKS for r in f[k]}
+    general = _allowed({k: v for k, v in f.items() if k not in RANKS})
+    own = {c: _allowed(r) for c, r in rows.items()}
+    bad, current = [], ""
+    for m in re.finditer(rf"{CODE.pattern}|{NUM.pattern}", text):
+        if code := m.group(1):
+            current = code
+            if code in rows and not text[: m.start()].rstrip().endswith(rows[code]["name"]):
+                bad.append(f"({code}) must follow the name {rows[code]['name']}")
+        elif m.group().replace(",", "") not in general | own.get(current, set()):
+            bad.append(f"{m.group()} is not a figure of {current or 'the general facts'}")
     bad += [f"number in words: {w}" for w in WORD_NUM.findall(text)]
     lists = {k: {r["language"] for r in f[k]} for k in RANKS}
     known = set().union(*lists.values())
@@ -186,8 +219,10 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
                 print(f"{p['label']} request {attempt}: passed")
                 return text, p["label"]
             print(f"{p['label']} request {attempt}: rejected: {bad[:5]}")
-            fix = "\nA previous draft was rejected for these problems; avoid them: " + "; ".join(
-                bad[:8]
+            fix = (
+                f"\n\nYour previous draft:\n{text}\n\nIt was rejected because: "
+                + "; ".join(bad[:8])
+                + ".\nWrite the whole report again with these fixed. Return only the report."
             )
     return None
 
@@ -202,17 +237,17 @@ def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
     cache = DATA / "narrate" / f"{digest}.json"
     doc = json.loads(cache.read_text("utf-8")) if cache.exists() else None
     prompt = (
-        "Write a short weekly report (120-180 words, plain prose, no headings) on how "
-        "new knowledge reaches Wikipedia language editions. Use ONLY numbers that appear "
-        "in the JSON below, exactly as written; do not compute, round differently or add "
-        "numbers, and write no dates. coverage_pct is a percentage (write %); counts may use "
-        "thousands commas. Name every language by its full English name followed by its code "
-        "in brackets, e.g. English (en); if unsure of a name, use the code alone. "
-        "To rank languages, use a list "
-        "below and say its name in words (largest by covered items, shortest median lag, "
-        "longest median lag; the lag lists only include languages with at least "
-        "min_items_for_lag_ranking covered items); never rank otherwise. No causes, "
-        "explanations or advice. Say that lag is measured on Wikipedia only.\n" + json.dumps(f)
+        "Write a short weekly report (120-180 words, plain prose, no headings or lists) on how new "
+        "knowledge reaches Wikipedia language editions, using only the facts below.\n"
+        "Rules:\n"
+        "- Copy every number exactly as written, with all its digits and decimals. Do not compute, "
+        "round or add numbers, write numbers as words, or write dates.\n"
+        "- Always write a language as its name and code, as in the facts, e.g. English (en), and "
+        "only then its own figures. Finish one language before naming the next.\n"
+        "- Rank languages only by a list below, and give that list's name in the same sentence "
+        "(largest by covered items, shortest median lag, longest median lag).\n"
+        "- No causes, explanations or advice. Say that lag is measured on Wikipedia only.\n\n"
+        "Facts:\n" + _brief(f)
     )
     if doc is None and (answer := _generate(prompt, f)):
         text, model = answer
