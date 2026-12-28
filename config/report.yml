@@ -1,0 +1,21 @@
+# Weekly report models (ADR-020): an open model on the runner first, Groq only if it fails.
+# $0 only. Files are pinned by version and SHA-256 and checked before use (report.yml workflow).
+runtime:  # llama.cpp (MIT), CPU build
+  url: https://github.com/ggml-org/llama.cpp/releases/download/b13742/llama-b13742-bin-ubuntu-x64.tar.gz
+  sha256: 312286b10f64a8161eb2006ac5961c0aa781c605eda7602eabd2fb41f8e8bc09
+local:
+  name: Qwen/Qwen3-4B-GGUF (Q4_K_M)
+  licence: apache-2.0
+  url: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+  sha256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+  max_requests: 6
+  extra: {chat_template_kwargs: {enable_thinking: false}}
+# Groq's free quota is per organisation, so Roshni, Keystone and this project share it (listed for
+# this model: 100 requests and 200K tokens a day, read 2026-12-28). Hence the small caps; the
+# workflow also runs at most once a day. The account must stay on the Free plan, no payment method.
+groq:
+  name: openai/gpt-oss-120b
+  url: https://api.groq.com/openai/v1/chat/completions
+  max_requests: 2
+  extra: {reasoning_effort: low}
+max_tokens: 1500

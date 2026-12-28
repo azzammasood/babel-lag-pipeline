@@ -1,11 +1,12 @@
 """Weekly "Babel report" (brief section 5): an LLM narrates numbers already computed in SQL; it
-never computes. Spend cap $0: only OpenRouter models whose id ends in `:free` are accepted.
+never computes. $0: an open model on this machine first (`BABEL_LOCAL_LLM_URL`, a llama.cpp server),
+then Groq's free plan (`GROQ_API_KEY`) if no local text passes (config/report.yml, ADR-020).
 
 Validation: every number in the prose must appear in the facts handed to the model (after
 rounding to the precision shown), every language code must be in the facts, and ranking words
 are allowed only in a sentence naming one of the rankings computed here (and only for languages
 on it). A report failing any check is rejected, not cached and not published.
-Cached by the hash of the facts, so an unchanged week costs no call. Without OPENROUTER_API_KEY
+Cached by the hash of the facts, so an unchanged week costs no call. With neither variable set
 nothing runs and nothing is published (the report is optional on the site).
 """
 
@@ -20,14 +21,10 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import yaml
 
-from babel_lag.paths import DATA, EXPORT
+from babel_lag.paths import CONFIG, DATA, EXPORT
 
-# Free models only, tried in order (the free list changes; llama-3.3-70b:free was withdrawn).
-MODELS = os.environ.get(
-    "BABEL_REPORT_MODELS", "google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free"
-).split(",")
-URL = "https://openrouter.ai/api/v1/chat/completions"
 NUM = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 
@@ -142,13 +139,63 @@ def _envelope(doc: dict[str, Any], langs: dict[str, Any]) -> dict[str, Any]:
     return env
 
 
-def write(out: Path = EXPORT / "v1" / "report.json", tries: int = 3) -> dict[str, Any] | None:
-    key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:
-        print("OPENROUTER_API_KEY not set: no report")
+def _providers(conf: dict[str, Any]) -> list[dict[str, Any]]:
+    """The local model, then Groq; each only when its variable is set."""
+    out = []
+    if url := os.environ.get("BABEL_LOCAL_LLM_URL"):
+        chat = f"{url.rstrip('/')}/v1/chat/completions"
+        out.append({**conf["local"], "url": chat, "label": f"{conf['local']['name']}, local"})
+    if key := os.environ.get("GROQ_API_KEY"):
+        headers = {"Authorization": f"Bearer {key}"}
+        out.append({**conf["groq"], "headers": headers, "label": f"{conf['groq']['name']}, Groq"})
+    return out
+
+
+def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
+    """(text, model) of the first answer that passes `validate`, or None. A rejected answer's
+    problems go back to the model with the next request."""
+    conf = yaml.safe_load((CONFIG / "report.yml").read_text("utf-8"))
+    for p in _providers(conf):
+        fix = ""
+        for attempt in range(1, p["max_requests"] + 1):
+            body = {
+                "model": p["name"],
+                "messages": [{"role": "user", "content": prompt + fix}],
+                "temperature": 0.2,
+                "seed": attempt,
+                "max_tokens": conf["max_tokens"],
+                **p["extra"],
+            }
+            try:
+                r = httpx.post(p["url"], timeout=600, headers=p.get("headers"), json=body)
+            except httpx.HTTPError as exc:
+                print(f"{p['label']} request {attempt}: {type(exc).__name__}")
+                continue
+            if r.status_code == 402:
+                raise RuntimeError(f"{p['label']}: HTTP 402, a possible charge; stopping")
+            if r.status_code != 200:  # out of quota or withdrawn: do not insist
+                print(f"{p['label']} request {attempt}: HTTP {r.status_code}")
+                break
+            choice = r.json()["choices"][0]
+            text = re.sub(r"<think>.*?</think>", "", choice["message"]["content"] or "", flags=re.S)
+            text = text.strip()
+            bad = validate(text, f) if text else ["empty answer"]
+            if choice.get("finish_reason") == "length":
+                bad.append("cut off: too long")
+            if not bad:
+                print(f"{p['label']} request {attempt}: passed")
+                return text, p["label"]
+            print(f"{p['label']} request {attempt}: rejected: {bad[:5]}")
+            fix = "\nA previous draft was rejected for these problems; avoid them: " + "; ".join(
+                bad[:8]
+            )
+    return None
+
+
+def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
+    if not (os.environ.get("BABEL_LOCAL_LLM_URL") or os.environ.get("GROQ_API_KEY")):
+        print("neither BABEL_LOCAL_LLM_URL nor GROQ_API_KEY is set: no report")
         return None
-    if not all(m.endswith(":free") for m in MODELS):
-        raise RuntimeError(f"spend cap $0: not all of {MODELS} are free models")
     langs = json.loads((EXPORT / "v1" / "languages.json").read_text("utf-8"))
     f = facts()
     digest = hashlib.sha256(json.dumps(f, sort_keys=True).encode()).hexdigest()[:16]
@@ -167,24 +214,12 @@ def write(out: Path = EXPORT / "v1" / "report.json", tries: int = 3) -> dict[str
         "min_items_for_lag_ranking covered items); never rank otherwise. No causes, "
         "explanations or advice. Say that lag is measured on Wikipedia only.\n" + json.dumps(f)
     )
-    for attempt in range(tries * len(MODELS) if doc is None else 0):
-        model = MODELS[attempt % len(MODELS)]
-        r = httpx.post(URL, timeout=180, headers={"Authorization": f"Bearer {key}"},
-                       json={"model": model, "messages": [{"role": "user", "content": prompt}],
-                             "temperature": 0.2})  # fmt: skip
-        if r.status_code != 200:  # rate limit or a withdrawn model: next model
-            print(f"attempt {attempt + 1} ({model}): HTTP {r.status_code}")
-            continue
-        text = r.json()["choices"][0]["message"]["content"].strip()
-        bad = validate(text, f)
-        if bad:  # rejected prose is never cached or published; try again
-            print(f"attempt {attempt + 1} ({model}): rejected: {bad[:5]}")
-            continue
+    if doc is None and (answer := _generate(prompt, f)):
+        text, model = answer
         doc = {"text": text, "model": model, "facts_sha": digest, "facts_date": f["generated_at"],
                "generated_at": datetime.now(UTC).isoformat()}  # fmt: skip
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(doc), "utf-8")
-        break
     if doc is None:
         print("report rejected: no attempt passed validation; nothing published")
         out.unlink(missing_ok=True)  # never leave an older report behind as if current

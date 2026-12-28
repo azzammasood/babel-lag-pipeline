@@ -80,21 +80,6 @@ jobs:
           fi
       - name: Run the pipeline
         run: uv run babel run --max-seconds 900 ${{ steps.slice.outputs.flag }}
-      # Weekly AI report (free models only, numbers and rankings validated; narrate/report.py).
-      # Runs when the published report is 7 or more days old; a failure never blocks the publish.
-      - name: Weekly report (when the published one is a week old)
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: |
-          age=999
-          if gh release download site-data --repo "$GITHUB_REPOSITORY" -p report.json \
-               -D "$RUNNER_TEMP/rep" --clobber 2>/dev/null; then
-            age=$(python3 -c "import json,sys,datetime as d; r=json.load(open(sys.argv[1])); \
-          print((d.datetime.now(d.UTC)-d.datetime.fromisoformat(r['generated_at'])).days)" \
-              "$RUNNER_TEMP/rep/report.json") || age=999
-          fi
-          echo "published report age: $age days"
-          if [ "$age" -ge 7 ]; then uv run babel report || echo "::warning::report not published"; fi
       - name: Upload the exports to the pre-release site-data
         run: |
           gh release view site-data --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
@@ -128,12 +113,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
-      actions: write  # dispatch publish
+      actions: write  # dispatch publish and the weekly report
+      contents: read
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ github.run_id }}
     steps:
+      # The report has its own workflow (a local model takes minutes). At most one try a day, so a
+      # failing report cannot drain the shared Groq quota.
+      - name: Dispatch the weekly report when it is a week old
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          age=999
+          if gh release download site-data -p report.json -D "$RUNNER_TEMP" --clobber; then
+            age=$(( ($(date -u +%s) - $(date -u -d "$(jq -r .generated_at "$RUNNER_TEMP/report.json")" +%s)) / 86400 ))
+          fi
+          recent=$(gh run list -w report -L 5 --json createdAt \
+            --jq '[.[] | select((now - (.createdAt | fromdate)) < 86400)] | length')
+          echo "published report age: $age days; report runs in the last day: $recent"
+          if [ "$age" -ge 7 ] && [ "$recent" -eq 0 ]; then gh workflow run report.yml; fi
       - name: Wait, then dispatch the next publish
         run: |
           set -euo pipefail

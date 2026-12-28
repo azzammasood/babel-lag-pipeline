@@ -1,0 +1,73 @@
+# Weekly AI report (ADR-020): an open model on this runner writes it from published numbers; Groq's
+# free plan is asked only if no local text passes the checks (narrate/report.py). `publish`
+# dispatches this when the published report is a week old, at most once a day.
+name: report
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: upload the report to the site-data release
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write  # the pre-release `site-data`
+      issues: write    # failure issue
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv python install && uv sync --frozen --no-dev
+      - name: Published numbers
+        run: gh release download site-data -p languages.json -p pipeline_metrics.json -D data/export/v1
+      - name: Start the local model
+        run: |
+          set -euo pipefail
+          conf() { uv run --no-sync python -c "import sys,yaml; print(yaml.safe_load(open('config/report.yml'))[sys.argv[1]][sys.argv[2]])" "$1" "$2"; }
+          dir="$RUNNER_TEMP/llm"; mkdir -p "$dir/bin"
+          curl -sSfL --retry 3 -o "$dir/runtime.tar.gz" "$(conf runtime url)"
+          curl -sSfL --retry 3 -o "$dir/model.gguf" "$(conf local url)"
+          echo "$(conf runtime sha256)  $dir/runtime.tar.gz" | sha256sum -c
+          echo "$(conf local sha256)  $dir/model.gguf" | sha256sum -c
+          tar -xzf "$dir/runtime.tar.gz" -C "$dir/bin"
+          server=$(find "$dir/bin" -type f -name llama-server)
+          LD_LIBRARY_PATH="$(dirname "$server")" nohup "$server" -m "$dir/model.gguf" -c 8192 -np 1 \
+            --host 127.0.0.1 --port 8080 > "$dir/server.log" 2>&1 &
+          for _ in $(seq 60); do
+            if curl -sf http://127.0.0.1:8080/health >/dev/null; then
+              echo "BABEL_LOCAL_LLM_URL=http://127.0.0.1:8080" >> "$GITHUB_ENV"; exit 0
+            fi
+            sleep 2
+          done
+          echo "::warning::the local model did not start; Groq will be tried"
+          tail -20 "$dir/server.log"
+      - name: Write and check the report
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: uv run --no-sync babel report
+      - name: Show the text
+        run: jq -r '.rows[0] | .model, .text' data/export/v1/report.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload to the pre-release site-data
+        if: inputs.publish
+        run: gh release upload site-data data/export/v1/report.json --clobber
+      - name: Failure issue
+        if: failure()
+        run: bash .github/scripts/failure-issue.sh

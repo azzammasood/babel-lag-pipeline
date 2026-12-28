@@ -238,11 +238,13 @@ def backfill_assemble(days: int = 7) -> None:
 
 @app.command()
 def report() -> None:
-    """Weekly Babel report: LLM prose over exported numbers, validated (free models only)."""
+    """Weekly Babel report: LLM prose over exported numbers, validated (local model, then Groq)."""
     from babel_lag.narrate.report import write
 
     doc = write()
-    typer.echo("published" if doc else "no report published")
+    typer.echo("report written" if doc else "no report written")
+    if not doc:
+        raise typer.Exit(1)
 
 
 def _du(p: Path) -> int:
