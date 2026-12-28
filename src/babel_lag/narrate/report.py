@@ -30,6 +30,10 @@ NUM = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 
 MIN_ITEMS = 10_000  # lag rankings only among languages with at least this many covered items
+CAVEAT = (  # added by code: a model may leave it out
+    "Lag is measured on Wikipedia only, and the lag lists include only languages with at least "
+    f"{MIN_ITEMS:,} covered items."
+)
 RANKS = {  # list key -> phrase a sentence must contain to rank languages
     "largest_by_covered_items": "largest by covered items",
     "shortest_median_lag": "shortest median lag",
@@ -81,8 +85,7 @@ def _brief(f: dict[str, Any]) -> str:
     """The facts as lines the model can copy."""
     out = [
         f"Languages measured: {f['languages_total']:,}",
-        f"Live edit events processed: {f['live_events_total']:,}",
-        f"The two lag lists include only languages with at least {MIN_ITEMS:,} covered items.",
+        f"Live Wikipedia events this project has processed so far: {f['live_events_total']:,}",
     ]
     for key, phrase in RANKS.items():
         out.append(f"\nList: {phrase}")
@@ -211,7 +214,7 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
                 break
             choice = r.json()["choices"][0]
             text = re.sub(r"<think>.*?</think>", "", choice["message"]["content"] or "", flags=re.S)
-            text = text.strip()
+            text = f"{text.strip()} {CAVEAT}" if text.strip() else ""
             bad = validate(text, f) if text else ["empty answer"]
             if choice.get("finish_reason") == "length":
                 bad.append("cut off: too long")
@@ -220,7 +223,8 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
                 return text, p["label"]
             print(f"{p['label']} request {attempt}: rejected: {bad[:5]}")
             fix = (
-                f"\n\nYour previous draft:\n{text}\n\nIt was rejected because: "
+                f"\n\nYour previous draft:\n{text.removesuffix(CAVEAT)}\n\n"
+                "It was rejected because: "
                 + "; ".join(bad[:8])
                 + ".\nWrite the whole report again with these fixed. Return only the report."
             )
@@ -246,7 +250,9 @@ def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
         "only then its own figures. Finish one language before naming the next.\n"
         "- Rank languages only by a list below, and give that list's name in the same sentence "
         "(largest by covered items, shortest median lag, longest median lag).\n"
-        "- No causes, explanations or advice. Say that lag is measured on Wikipedia only.\n\n"
+        "- No causes, explanations or advice.\n"
+        "- Start with how many languages are measured. Median lag is how long after a topic's "
+        "first article the language's own article appeared.\n\n"
         "Facts:\n" + _brief(f)
     )
     if doc is None and (answer := _generate(prompt, f)):

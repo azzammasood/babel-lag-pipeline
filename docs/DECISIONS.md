@@ -2,6 +2,20 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-020 (2026-12-28) Weekly report: a local open model first, then Groq; OpenRouter removed
+- Context (owner): use Groq instead of OpenRouter, and open models before Groq.
+- Choice: Qwen3-4B (Q4_K_M, Apache-2.0) on llama.cpp (MIT) on the Actions runner, pinned by SHA-256
+  in `config/report.yml`; up to 6 drafts. Only if none passes: Groq `openai/gpt-oss-120b`, at most 2
+  requests a run. HTTP 402 stops the run.
+- Shared quota: Groq's limits are per organisation, so Roshni, Keystone and this project share them
+  if they use one account (its page lists 100 requests and 200K tokens a day for this model, read
+  2026-12-28; which plan the row describes was not explicit). The report moved to its own workflow,
+  dispatched by publish at most once a day; before, a failing report was retried on every publish.
+- Stricter checks, needed with a small model: official language names (Wikimedia site matrix), and
+  each figure must belong to the language named last. The Wikipedia-only caveat is added by code.
+- The model name pattern in `report_row.schema.json` still accepts `:free`, so the site can read the
+  last OpenRouter report until a new one replaces it.
+
 ## ADR-019 (2026-12-27) Encoder for the missing-link finder: LaBSE fused with title matching
 - Context: `docs/ai-design.md` set the test and pass marks before any run. Actions run 52146549871;
   2,739 hard queries, 20 languages, 53,896 English titles (`docs/evidence/ai_encoder_spike.json`).

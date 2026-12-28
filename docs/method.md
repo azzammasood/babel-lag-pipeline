@@ -80,9 +80,12 @@ Fixed before looking at results:
   `languages.json` and `pipeline_metrics.json`: the six languages largest by covered items, the
   three shortest and three longest median lags among languages with at least 10,000 covered
   items, the language count and the live event total. The model computes nothing.
-- Spend cap $0: only OpenRouter models whose id ends in `:free`, tried in order.
-- Checks before publishing: every number must be in the facts (as given, rounded or with
-  thousands commas); every language code must be in the facts; a ranking word (largest,
+- $0 (ADR-020): an open model (Qwen3-4B) runs on the GitHub Actions runner; Groq's free plan is
+  asked only if no local draft passes the checks, at most 2 requests a run. The export names the
+  model that wrote the text.
+- Checks before publishing: every number must be a fact of the language named last, or a global
+  fact (as given, rounded or with thousands commas); every language must carry its official name
+  and code (`config/language_names.json`) and be in the facts; a ranking word (largest,
   shortest, longest, most, leads ...) is allowed only in a sentence that names one of the three
   lists and ranks only languages on it. Found on the first run: a model, given all 357 rows,
   called a language the "smallest median lag" when it was not; hence the precomputed lists.

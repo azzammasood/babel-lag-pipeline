@@ -146,8 +146,14 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   run in Actions (52146549871; the first run failed on the `tokenizers` 1.0 API). LaBSE + title
   matching passed (hard recall@10 0.870 vs 0.561 for titles alone); weakest zu 0.543 (ADR-019).
   Marathi's 24.5% unlinked articles are real, not a join fault.
+- 2026-12-28 **Weekly report off OpenRouter (ADR-020, owner's decision):** local Qwen3-4B first, then
+  Groq (`report.yml`). Trials, not published: run 52234547098 rejected all 6 drafts (a truncated
+  number); after clearer facts and stricter checks run 52235315463 passed on the first draft. Groq
+  itself has not been called: `GROQ_API_KEY` is not set in this repo.
 
 ## Next
+- Site: accept the new model names in its `report_row.schema.json` and replace the OpenRouter text
+  **before** the next report is due (about 2026-12-30), or its build may fail.
 - AI feature 1 (missing-link finder): narrow candidates in code, encode with LaBSE, check, then the
   two backtests in docs/ai-design.md. Keep `data/staging/sitelinks` (the frozen November snapshot).
 - Maintenance: publish (watchdog-backed), weekly report, hourly site rebuild.
@@ -157,7 +163,7 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
 - `BABEL_CONTACT_EMAIL` is not set in Actions: accepted by the owner 2026-12-26, not a to-do (the
   User-Agent still carries the repo URL).
 
-- Revoke the Databricks token and rotate the OpenRouter key (both were pasted in chat); set a $0
-  credit limit on the OpenRouter key.
+- Revoke the Databricks token and delete the OpenRouter key and its repo secret (both were
+  pasted in chat; no longer used, ADR-020). Set `GROQ_API_KEY`; keep Groq on the Free plan.
 - Compact Docker's virtual disk (admin). At project end: `uv run babel clean` (dry run), then
   `uv run babel clean --yes` to delete data/ (~7.9 GB) and the Compose stack; then remove .venv.

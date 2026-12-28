@@ -69,8 +69,9 @@ Tools with evidence of real work:
 - **OpenMetadata and Grafana:** [screenshots](docs/evidence).
 - **Docker profiles:** [spike report section 9](docs/spike-report.md).
 
-The weekly AI report (`babel report`, free OpenRouter models only) ran first on 2026-11-17 and
-is published as `report.json` and on the site's Weekly report page, labelled AI-written. Every
+The weekly AI report (`babel report`) is written by an open model (Qwen3-4B) on the Actions runner,
+with Groq's free plan as the fallback (ADR-020); reports up to 2026-12-23 came from free models on
+OpenRouter. It is published as `report.json` and on the site's Weekly report page, labelled AI-written. Every
 number, language code and ranking in it is checked against facts computed by the pipeline; a
 text that fails is not published (docs/method.md).
 
