@@ -31,7 +31,9 @@ NUM = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 MIN_ITEMS = 10_000  # lag rankings only among languages with at least this many covered items
 CAVEAT = (  # added by code: a model may leave it out
-    "Lag is measured on Wikipedia only, and the lag lists include only languages with at least "
+    "Median lag is the typical wait between a topic's earliest article in any language and the "
+    "language's own article. Lag is measured on Wikipedia only, and the lag lists "
+    "include only languages with at least "
     f"{MIN_ITEMS:,} covered items."
 )
 RANKS = {  # list key -> phrase a sentence must contain to rank languages
@@ -197,7 +199,7 @@ def _generate(prompt: str, f: dict[str, Any]) -> tuple[str, str] | None:
             body = {
                 "model": p["name"],
                 "messages": [{"role": "user", "content": prompt + fix}],
-                "temperature": 0.2,
+                "temperature": round(0.2 + 0.1 * (attempt - 1), 1),  # retries vary more
                 "seed": attempt,
                 "max_tokens": conf["max_tokens"],
                 **p["extra"],
@@ -251,8 +253,7 @@ def write(out: Path = EXPORT / "v1" / "report.json") -> dict[str, Any] | None:
         "- Rank languages only by a list below, and give that list's name in the same sentence "
         "(largest by covered items, shortest median lag, longest median lag).\n"
         "- No causes, explanations or advice.\n"
-        "- Start with how many languages are measured. Median lag is how long after a topic's "
-        "first article the language's own article appeared.\n\n"
+        "- Start with how many languages are measured.\n\n"
         "Facts:\n" + _brief(f)
     )
     if doc is None and (answer := _generate(prompt, f)):
