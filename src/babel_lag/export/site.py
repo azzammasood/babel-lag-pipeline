@@ -30,6 +30,9 @@ SOURCES = {
     "wikipedia_api": {"name": "Wikipedia APIs (article items, published translations; titles only)",
                       "url": "https://www.mediawiki.org/wiki/API:Main_page",
                       "terms": "CC BY-SA 4.0"},
+    "shortdesc": {"name": "English Wikipedia short descriptions",
+                  "url": "https://dumps.wikimedia.org/enwiki/latest/",
+                  "terms": "CC BY-SA 4.0"},
     "eventstreams": {"name": "Wikimedia EventStreams (recentchange, revision-create, page-create)",
                      "url": "https://stream.wikimedia.org/v2/stream/",
                      "terms": "Wikimedia Foundation; see "
@@ -51,6 +54,10 @@ DATASETS = {
     "coverage_curves": ("gold_coverage_curves", ["history", "sitelinks"], "language"),
     "coverage_estimates": ("gold_coverage_estimates", ["history", "sitelinks"], "language"),
     "coverage_eval": ("gold_coverage_eval", ["history", "sitelinks"], "language"),
+    # theme gap map (docs/ai-design.md), a separate workflow
+    "themes": ("gold_themes", ["history", "sitelinks", "pageviews", "shortdesc"], "item"),
+    "theme_gaps": ("gold_theme_gaps", ["history", "sitelinks", "pageviews", "shortdesc"],
+                   "language"),
 }  # fmt: skip
 MAY_BE_EMPTY = {"spreading", "link_candidates"}  # nothing spreading, or no language passed
 
@@ -66,6 +73,8 @@ BATCH_COLUMNS = {
     "coverage_curves": None,
     "coverage_estimates": None,
     "coverage_eval": None,
+    "themes": None,
+    "theme_gaps": None,
 }  # fmt: skip
 
 

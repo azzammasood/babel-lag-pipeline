@@ -47,6 +47,8 @@ DESCRIPTIONS = {
     "gold_coverage_curves": "Time to coverage: Kaplan-Meier curves per language.",
     "gold_coverage_estimates": "Time to coverage: estimated chances for waiting topics.",
     "gold_coverage_eval": "Time to coverage: the backtest by language, tier and family.",
+    "gold_themes": "Theme gap map: themes, size, stability and typical topics.",
+    "gold_theme_gaps": "Theme gap map: coverage, lag and unmet interest per language.",
 }
 
 
@@ -190,7 +192,7 @@ def import_gold(src: Path) -> dict[str, int]:
     for table in ("gold_language_lag", "gold_language_demand", "gold_backtests", "gold_update_lag",
                   "gold_link_languages", "gold_link_candidates", "gold_link_eval",
                   "gold_coverage_curves", "gold_coverage_estimates",
-                  "gold_coverage_eval"):  # fmt: skip
+                  "gold_coverage_eval", "gold_themes", "gold_theme_gaps"):  # fmt: skip
         f = src / f"{table}.parquet"
         if f.exists():
             import pyarrow.parquet as pq

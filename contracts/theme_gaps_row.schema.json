@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "theme_gaps row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "theme_id",
+    "theme",
+    "wiki",
+    "topics",
+    "covered",
+    "coverage_pct",
+    "relative_coverage",
+    "median_lag_days",
+    "views_without_article",
+    "views_without_article_pct"
+  ],
+  "properties": {
+    "theme_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "theme": {
+      "type": "string"
+    },
+    "wiki": {
+      "type": "string",
+      "pattern": "^[a-z_]+wiki$"
+    },
+    "topics": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "covered": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coverage_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "relative_coverage": {
+      "type": "number",
+      "minimum": 0
+    },
+    "median_lag_days": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "views_without_article": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "views_without_article_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

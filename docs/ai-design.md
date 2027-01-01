@@ -179,6 +179,24 @@ languages, 327 million waiting topic and language pairs, 292,854 covered within 
 Starts only if feature 1 or 2 ships. Fixed seeds; themes must be stable (adjusted Rand index
 >= 0.6 over 5 seeds) and names must use words found in the members' labels.
 
+### Feature 3 details (fixed 2027-01-01, before any result)
+- **Topics:** items with an eligible article anywhere and an English article that has a short
+  description ("Species of beetle"), from the English `page_props` dump (CC BY-SA 4.0). Numbers and
+  brackets that hold numbers are removed, so themes do not follow dates. Disambiguation pages are
+  left out. Topics without an English description are not on the map; the share is published.
+- **Themes:** LaBSE vectors of the distinct descriptions (the encoder of ADR-019), reduced to 64
+  principal components, then k-means weighted by topics, for k = 12, 16, 24, 32 and 48 with 5 seeds.
+- **Pass:** the map uses the largest k whose mean adjusted Rand index between seeds, on a sample of
+  topics, is at least 0.6. If none reaches it, no map is published. The seed closest to the others is
+  used. A theme is shown only if its members overlap by half or more (Jaccard, mean over the
+  other seeds); the topics of the rest are counted as "no stable theme".
+- **Names are made by code, not by a model:** the three most distinctive words, each found in at
+  least 5% of the theme's own descriptions. No two themes may share a name.
+- **Measures per theme and language:** share of topics covered, that share against the language's
+  share over all themed topics, median lag as in the core measure (left empty below 30 topics),
+  and the views in all languages, over 7 days, of topics the language has no article for.
+- Counts are complete, not sampled, so they carry no interval; the uncertainty is in the grouping.
+
 ## Running it
 $0, no API. Models are pinned by revision and SHA-256; outputs cached as Parquet keyed by (model
 hash, input hash). A separate workflow, never the publish chain.

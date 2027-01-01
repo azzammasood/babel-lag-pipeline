@@ -62,6 +62,17 @@ JOBS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "export_coverage_curves": (("gold_coverage_curves",), ("export_coverage_curves",)),
     "export_coverage_estimates": (("gold_coverage_estimates",), ("export_coverage_estimates",)),
     "export_coverage_eval": (("gold_coverage_eval",), ("export_coverage_eval",)),
+    "themes_cluster": (
+        (
+            "silver_page_creations",
+            "silver_sitelinks",
+            "silver_pageviews_daily",
+            "enwiki_page_props",
+        ),
+        ("gold_themes", "gold_theme_gaps"),
+    ),
+    "export_themes": (("gold_themes",), ("export_themes",)),
+    "export_theme_gaps": (("gold_theme_gaps",), ("export_theme_gaps",)),
 }
 
 # output dataset -> {output column: [(input dataset, input column), ...]}

@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T12:40:46.298299+00:00",
+ "generated_at": "2027-01-01T13:38:12.574843+00:00",
  "nodes": [
   {
    "id": "eventstreams",
@@ -197,6 +197,31 @@
    "layer": "export"
   },
   {
+   "id": "gold_themes",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_themes",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "gold_theme_gaps",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_theme_gaps",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "enwiki_page_props",
+   "kind": "dataset",
+   "layer": "source"
+  },
+  {
    "id": "job:collect_live",
    "kind": "job",
    "layer": "job"
@@ -337,6 +362,21 @@
    "layer": "job"
   },
   {
+   "id": "job:themes_cluster",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_themes",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_theme_gaps",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
    "id": "dbt:mart_language_index",
    "kind": "dbt_model",
    "layer": "dbt"
@@ -359,6 +399,10 @@
   {
    "from": "dbt:mart_live_hourly",
    "to": "export_live"
+  },
+  {
+   "from": "enwiki_page_props",
+   "to": "job:themes_cluster"
   },
   {
    "from": "eventstreams",
@@ -437,6 +481,14 @@
    "to": "job:export_spreading"
   },
   {
+   "from": "gold_theme_gaps",
+   "to": "job:export_theme_gaps"
+  },
+  {
+   "from": "gold_themes",
+   "to": "job:export_themes"
+  },
+  {
    "from": "gold_update_lag",
    "to": "job:export_update_lag"
   },
@@ -499,6 +551,14 @@
   {
    "from": "job:export_spreading",
    "to": "export_spreading"
+  },
+  {
+   "from": "job:export_theme_gaps",
+   "to": "export_theme_gaps"
+  },
+  {
+   "from": "job:export_themes",
+   "to": "export_themes"
   },
   {
    "from": "job:export_update_lag",
@@ -573,6 +633,14 @@
    "to": "silver_page_creations"
   },
   {
+   "from": "job:themes_cluster",
+   "to": "gold_theme_gaps"
+  },
+  {
+   "from": "job:themes_cluster",
+   "to": "gold_themes"
+  },
+  {
    "from": "kafka_live_events",
    "to": "job:ingest_bronze_live"
   },
@@ -613,6 +681,10 @@
    "to": "job:rollup_gold_update_lag"
   },
   {
+   "from": "silver_page_creations",
+   "to": "job:themes_cluster"
+  },
+  {
    "from": "silver_page_revisions",
    "to": "job:rollup_gold_update_lag"
   },
@@ -623,6 +695,10 @@
   {
    "from": "silver_pageviews_daily",
    "to": "job:rollup_gold_item_pageviews"
+  },
+  {
+   "from": "silver_pageviews_daily",
+   "to": "job:themes_cluster"
   },
   {
    "from": "silver_sitelinks",
@@ -643,6 +719,10 @@
   {
    "from": "silver_sitelinks",
    "to": "job:rollup_gold_update_lag"
+  },
+  {
+   "from": "silver_sitelinks",
+   "to": "job:themes_cluster"
   },
   {
    "from": "wikidata_api",

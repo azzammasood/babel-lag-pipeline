@@ -572,3 +572,79 @@ datasets:
       concordance_24m: Chance that a topic covered within 24 months was ranked above one that was not (0.5 is guessing).
       status: 'Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of one wiki.'
       test_cutoff: Month the predictions were made from (YYYY-MM).
+  - name: gold_themes
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_themes (release data-gold gold_themes.parquet)
+    description: 'Theme gap map: the themes, their size, stability and typical topics.'
+    freshness_sla: monthly
+    columns:
+      theme_id: Theme number.
+      theme: The theme's most distinctive words, counted in its English descriptions (not written by a model).
+      stability: Mean overlap of the theme with its best match under four other random seeds (0-1).
+      stable: True if stability is at least 0.5; only stable themes are in theme_gaps.
+      topics: Topics in the theme.
+      views: Human views of those topics in all Wikipedias over the view days.
+      examples: Three typical topics (English article titles).
+      topics_all: Topics with an eligible article in any Wikipedia.
+      topics_described: Of those, topics with an English description, which the themes cover.
+      views_from: First view day.
+      views_to: Last view day.
+  - name: export_themes
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/themes.json
+    description: 'Theme gap map: the themes, their size, stability and typical topics.'
+    freshness_sla: monthly
+    columns:
+      theme_id: Theme number.
+      theme: The theme's most distinctive words, counted in its English descriptions (not written by a model).
+      stability: Mean overlap of the theme with its best match under four other random seeds (0-1).
+      stable: True if stability is at least 0.5; only stable themes are in theme_gaps.
+      topics: Topics in the theme.
+      views: Human views of those topics in all Wikipedias over the view days.
+      examples: Three typical topics (English article titles).
+      topics_all: Topics with an eligible article in any Wikipedia.
+      topics_described: Of those, topics with an English description, which the themes cover.
+      views_from: First view day.
+      views_to: Last view day.
+  - name: gold_theme_gaps
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_theme_gaps (release data-gold gold_theme_gaps.parquet)
+    description: 'Theme gap map: coverage, lag and unmet interest per theme and language.'
+    freshness_sla: monthly
+    columns:
+      theme_id: Theme number.
+      theme: The theme's most distinctive words, counted in its English descriptions (not written by a model).
+      wiki: Language edition (wiki database name).
+      topics: Topics in the theme.
+      covered: Topics of the theme with an eligible article in this language.
+      coverage_pct: Share of the theme's topics covered, percent.
+      relative_coverage: Coverage of this theme divided by the language's coverage of all themed topics (1 = as usual).
+      median_lag_days: Median coverage lag in days over topics covered after another language; empty below 30 of them.
+      views_without_article: Views, in all Wikipedias, of the theme's topics this language has no article for (proxy for unmet interest).
+      views_without_article_pct: That as a share of all views of the theme, percent.
+  - name: export_theme_gaps
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/theme_gaps.json
+    description: 'Theme gap map: coverage, lag and unmet interest per theme and language.'
+    freshness_sla: monthly
+    columns:
+      theme_id: Theme number.
+      theme: The theme's most distinctive words, counted in its English descriptions (not written by a model).
+      wiki: Language edition (wiki database name).
+      topics: Topics in the theme.
+      covered: Topics of the theme with an eligible article in this language.
+      coverage_pct: Share of the theme's topics covered, percent.
+      relative_coverage: Coverage of this theme divided by the language's coverage of all themed topics (1 = as usual).
+      median_lag_days: Median coverage lag in days over topics covered after another language; empty below 30 of them.
+      views_without_article: Views, in all Wikipedias, of the theme's topics this language has no article for (proxy for unmet interest).
+      views_without_article_pct: That as a share of all views of the theme, percent.
+  - name: enwiki_page_props
+    layer: source
+    namespace: https://dumps.wikimedia.org
+    physical: enwiki/latest/enwiki-latest-page_props.sql.gz
+    description: 'English Wikipedia page properties: short descriptions of articles (CC BY-SA 4.0), input of the theme gap map.'
+    freshness_sla: monthly

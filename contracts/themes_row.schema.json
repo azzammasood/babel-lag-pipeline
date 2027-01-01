@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "themes row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "theme_id",
+    "theme",
+    "stability",
+    "stable",
+    "topics",
+    "views",
+    "examples",
+    "topics_all",
+    "topics_described",
+    "views_from",
+    "views_to"
+  ],
+  "properties": {
+    "theme_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "theme": {
+      "type": "string"
+    },
+    "stability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "stable": {
+      "type": "boolean"
+    },
+    "topics": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "views": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "examples": {
+      "type": "string"
+    },
+    "topics_all": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "topics_described": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "views_from": {
+      "type": "string"
+    },
+    "views_to": {
+      "type": "string"
+    }
+  }
+}

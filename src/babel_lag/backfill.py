@@ -205,6 +205,26 @@ GROUP BY ALL
 """
 
 
+def load_pageviews(con: duckdb.DuckDBPyConnection, wikis: list[str], days: int) -> None:
+    """`silver_pageviews_daily`: human views per article of the last `days` published days."""
+    con.execute("CREATE TABLE projects (project VARCHAR, wiki VARCHAR)")
+    con.executemany("INSERT INTO projects VALUES (?, ?)", [[pageview_project(w), w] for w in wikis])
+    con.execute("CREATE TABLE silver_pageviews_daily (wiki VARCHAR, page_id BIGINT, "
+                "page_title VARCHAR, day DATE, views BIGINT)")  # fmt: skip
+    end = date.today() - timedelta(days=2)
+    base = load_slice()["mirrors"]["other"]
+    for k in range(days):
+        day = (end - timedelta(days=k)).strftime("%Y%m%d")
+        url = f"{base}/pageview_complete/{day[:4]}/{day[:4]}-{day[4:6]}/pageviews-{day}-user.bz2"
+        raw, txt = DOWNLOADS / f"pv-{day}.bz2", DOWNLOADS / f"pv-{day}.txt"
+        download(url, raw)
+        _bunzip(raw, txt)
+        raw.unlink()
+        iso = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+        con.execute(f"INSERT INTO silver_pageviews_daily {PAGEVIEWS_SQL}", [iso, txt.as_posix()])
+        txt.unlink()
+
+
 def assemble(days: int = 7, out: Path = OUT) -> dict[str, int]:
     """All-language gold from the page facts (the backfill) + sitelinks + recent pageviews.
 
@@ -232,22 +252,7 @@ def assemble(days: int = 7, out: Path = OUT) -> dict[str, int]:
     download(sl_url, gz)
     con.execute(f"CREATE TABLE silver_sitelinks AS {SITELINKS_SQL}", [gz.as_posix(), wikis])
     gz.unlink()
-    con.execute("CREATE TABLE projects (project VARCHAR, wiki VARCHAR)")
-    con.executemany("INSERT INTO projects VALUES (?, ?)", [[pageview_project(w), w] for w in wikis])
-    con.execute("CREATE TABLE silver_pageviews_daily (wiki VARCHAR, page_id BIGINT, "
-                "page_title VARCHAR, day DATE, views BIGINT)")  # fmt: skip
-    end = date.today() - timedelta(days=2)
-    base = load_slice()["mirrors"]["other"]
-    for k in range(days):
-        day = (end - timedelta(days=k)).strftime("%Y%m%d")
-        url = f"{base}/pageview_complete/{day[:4]}/{day[:4]}-{day[4:6]}/pageviews-{day}-user.bz2"
-        raw, txt = DOWNLOADS / f"pv-{day}.bz2", DOWNLOADS / f"pv-{day}.txt"
-        download(url, raw)
-        _bunzip(raw, txt)
-        raw.unlink()
-        iso = f"{day[:4]}-{day[4:6]}-{day[6:]}"
-        con.execute(f"INSERT INTO silver_pageviews_daily {PAGEVIEWS_SQL}", [iso, txt.as_posix()])
-        txt.unlink()
+    load_pageviews(con, wikis, days)
     no_views = [r[0] for r in con.execute(
         "SELECT p.wiki FROM projects p LEFT JOIN (SELECT DISTINCT wiki FROM silver_pageviews_daily)"
         " v USING (wiki) WHERE v.wiki IS NULL ORDER BY 1").fetchall()]  # fmt: skip

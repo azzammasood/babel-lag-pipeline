@@ -261,6 +261,42 @@ def coverage_fit() -> None:
     typer.echo(json.dumps(fit()))
 
 
+themes_app = typer.Typer(no_args_is_help=True, help="Theme gap map (docs/ai-design.md).")
+app.add_typer(themes_app, name="themes")
+
+
+@themes_app.command("prepare")
+def themes_prepare(pages: Path, days: int = 7) -> None:
+    """Topics with their English descriptions, coverage by language and recent views."""
+    from babel_lag.dumps.fetch import DOWNLOADS, download
+    from babel_lag.policy import load_slice
+    from babel_lag.themes.prepare import prepare
+
+    base, files = load_slice()["mirrors"]["latest"], []
+    for wiki, name in (("wikidatawiki", "wb_items_per_site"), ("enwiki", "page_props")):
+        files.append(DOWNLOADS / f"{wiki}-{name}.sql.gz")
+        download(f"{base}/{wiki}/latest/{wiki}-latest-{name}.sql.gz", files[-1])
+    typer.echo(prepare(pages, *files, days))
+
+
+@themes_app.command("encode")
+def themes_encode(k: int) -> None:
+    """Vectors of one shard of the distinct descriptions (pinned LaBSE)."""
+    from babel_lag.links.retrieve import labse
+    from babel_lag.themes import OUT
+    from babel_lag.themes.cluster import encode
+
+    typer.echo(encode(k, labse(OUT / "model")))
+
+
+@themes_app.command("cluster")
+def themes_cluster() -> None:
+    """Themes, their stability test and the gap map; writes the gold tables and summary.json."""
+    from babel_lag.themes.cluster import cluster
+
+    typer.echo(json.dumps(cluster()))
+
+
 links_app = typer.Typer(no_args_is_help=True, help="Missing-link finder (docs/ai-design.md).")
 app.add_typer(links_app, name="links")
 
