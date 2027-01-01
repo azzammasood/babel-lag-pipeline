@@ -152,10 +152,16 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
   Groq-only test: run 52249918935 passed on the first request (52241402262 failed on a bad key, HTTP
   401). The site accepts the new model names and is live (babel-lag-site 9088396). First published
   report from this chain is due about 2026-12-30.
+- 2027-01-01 **AI feature 1, missing-link finder, done:** 6 of 20 languages pass (ha, ms, ig, so, tl, yo);
+  3,221 suggestions; they would move median lag by -15.4 to +10.0 days only. Gold in `data-gold`,
+  exported by publish. Not on the site yet. Hand check by readers of the languages: open.
+- The weekly report of 2026-12-30 was the first published from the local model. Publish failed 4 times
+  on 2026-12-31 and 2027-01-01 (GitHub HTTP 500 while replacing exports, which also failed 2 site
+  deploys): the upload now retries.
 
 ## Next
-- AI feature 1 (missing-link finder): narrow candidates in code, encode with LaBSE, check, then the
-  two backtests in docs/ai-design.md. Keep `data/staging/sitelinks` (the frozen November snapshot).
+- AI feature 2 (time to coverage), then feature 3 and the site pages (docs/ai-design.md), when the
+  owner says so.
 - Maintenance: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items

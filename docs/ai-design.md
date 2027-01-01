@@ -92,6 +92,29 @@ sw 0.781 (64). e5-small alone is worse than title matching in the low tier. Ever
 - **Not done:** shared links and categories (needs the link tables of every wiki), and the hand check
   (needs readers of these languages); both are open.
 
+### Feature 1 result (2027-01-01; Actions runs 52254913610 and, decision step only, 53125561432)
+Six of 20 languages pass. 3,221 suggestions are listed, in those languages only.
+
+| Language | Judged | Right | Precision (low end) | Recall | Hidden precision | Suggestions | Median lag, days: measured, if linked |
+|---|---|---|---|---|---|---|---|
+| ha | 1,363 | 1,361 | 0.999 (0.995) | 0.611 | 0.974 | 2,000 | 5,049.1, 5,056.9 |
+| ms | 106 | 99 | 0.934 (0.870) | 0.469 | 0.958 | 368 | 2,367.8, 2,368.8 |
+| ig | 77 | 72 | 0.935 (0.857) | 0.282 | 0.986 | 87 | 4,390.4, 4,392.0 |
+| so (held out) | 73 | 67 | 0.918 (0.832) | 0.528 | 0.907 | 262 | 5,264.7, 5,249.3 |
+| tl | 68 | 65 | 0.956 (0.878) | 0.520 | 0.947 | 100 | 2,534.7, 2,537.7 |
+| yo (held out) | 56 | 56 | 1.000 (0.936) | 0.392 | 0.980 | 404 | 1,983.7, 1,993.7 |
+
+- **Not reliable:** sw (real precision 0.800 on 245 judged), am (hidden precision 0.538).
+- **Not enough evidence:** the other 12, with 0 to 18 judged each. eo looks poor: 1 of 18 right.
+- **The links would hardly move measured lag:** -15.4 to +10.0 days on medians of 2,000 to 5,300
+  days. The premise that missing links overstate lag is not supported for these languages.
+- **The encoder earns its place:** on the real test, recall 0.482 against 0.142 with titles alone
+  (precision 0.952 and 0.987). Most suggestions still have the same title as the English article.
+- **Read with care:** most judged Hausa cases come from Content Translation. On later Wikidata links
+  alone the six languages score 0.917 to 1.000, on 12 to 112 cases each; over all 20 it is 0.856.
+- mr: 106 of 24,563 articles have a confident match, and none could be judged.
+- Cost: 15.3 runner-hours to encode 7,240,638 titles once (cached, 5.9 GB).
+
 ## Feature 2: time to coverage
 - Event: an item gets its first eligible article in language L. Clock: from the item's first
   article anywhere. Right-censored at the cutoff. Features use only facts dated before it.
@@ -112,4 +135,5 @@ $0, no API. Models are pinned by revision and SHA-256; outputs cached as Parquet
 hash, input hash). A separate workflow, never the publish chain.
 
 ## Changes after results
-None yet.
+- 2027-01-01, feature 1: when two articles of a language claim one item, only the better-scored one
+  is listed (4 of 3,225 listed suggestions removed). Test results did not change.

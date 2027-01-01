@@ -75,6 +75,11 @@ OpenRouter. It is published as `report.json` and on the site's Weekly report pag
 number, language code and ranking in it is checked against facts computed by the pipeline; a
 text that fails is not published (docs/method.md).
 
+The missing-link finder (`babel links`) suggests Wikidata items for articles that have none, with an
+open multilingual model (LaBSE) on the Actions runners. Tested against links added later and
+recorded translations, it passed in 6 of 20 languages; the rest are published as not reliable or
+not enough evidence ([design and results](docs/ai-design.md)).
+
 ## Benchmarks
 [docs/benchmarks.md](docs/benchmarks.md):
 - DuckDB rolls up 72.4 M revisions in 104 s on a laptop.

@@ -95,6 +95,14 @@ Fixed before looking at results:
 - Unparseable stream lines go to `data/quarantine/stream/` with the reason, the SSE id or batch
   file and the size, never the line itself (it may hold a username or IP).
 
+## Missing-link finder (`links/`, 20-language slice)
+- Coverage lag cannot see an article that has no Wikidata item. For those, a multilingual encoder
+  (LaBSE) and romanised titles propose an item that has an English article; code drops items the
+  language already covers, scores the rest and keeps confident ones.
+- Published as suggestions with evidence (`link_candidates.json`), only for languages that passed
+  pass marks fixed beforehand (`link_languages.json`; every test in `link_eval.json`). They are
+  never merged into the lag measures. Design, results and limits: `docs/ai-design.md`.
+
 ## Privacy
 Editor names and IPs are dropped at ingestion; a salted hash (`BABEL_EDITOR_SALT`) exists only
 for distinct counts and is never exported. Exports are aggregates by language, item, wiki and time.
