@@ -172,8 +172,8 @@ languages, 327 million waiting topic and language pairs, 292,854 covered within 
 - The 5-point decile rule was met, which shows how little it asks of chances this small.
 - **Curves are descriptions, not forecasts:** a language's pace changes a lot between years. Their
   intervals cover counting error only.
-- **Urdu:** about 420,000 articles were created from March to July 2026, 175,732 of them in June
-  with 6,069 flagged as bot-made. Its "last 24 months" curve reflects that burst.
+- **Urdu:** 428,864 of its articles date from March to July 2026, and 246,451 of them carry no bot
+  flag (June alone: 175,732, with 6,069 flagged). Its "last 24 months" curve reflects that burst.
 
 ## Feature 3: theme gap map
 Starts only if feature 1 or 2 ships. Fixed seeds; themes must be stable (adjusted Rand index
