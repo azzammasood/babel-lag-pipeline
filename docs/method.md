@@ -103,6 +103,16 @@ Fixed before looking at results:
   pass marks fixed beforehand (`link_languages.json`; every test in `link_eval.json`). They are
   never merged into the lag measures. Design, results and limits: `docs/ai-design.md`.
 
+## Time to coverage (`coverage/`, 20-language slice)
+- Kaplan-Meier curves: of topics first written in another language, the share with an article here
+  6 to 60 months after the topic's first article anywhere (`coverage_curves.json`), on all history
+  and at the pace of the last 24 months. Topics still waiting count as censored.
+- A hazard model was backtested from October 2023 and failed its pass marks, so it publishes no
+  estimates: the chances in `coverage_estimates.json` are empty, the counts of waiting topics are
+  exact, and the full test is in `coverage_eval.json`. Results and limits: `docs/ai-design.md`.
+- Mass creation by accounts without the bot flag counts as human. Urdu in March to July 2026 is the
+  clearest case, and it affects every Urdu measure that covers those months.
+
 ## Privacy
 Editor names and IPs are dropped at ingestion; a salted hash (`BABEL_EDITOR_SALT`) exists only
 for distinct counts and is never exported. Exports are aggregates by language, item, wiki and time.

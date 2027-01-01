@@ -158,10 +158,15 @@ Resume with: "Continue from docs/PROGRESS.md". All four milestones closed (site 
 - The weekly report of 2026-12-30 was the first published from the local model. Publish failed 4 times
   on 2026-12-31 and 2027-01-01 (GitHub HTTP 500 while replacing exports, which also failed 2 site
   deploys): the upload now retries.
+- 2027-01-01 **AI feature 2, time to coverage, done:** the hazard model failed its backtest (ranks
+  well, 0.894 against 0.765, but its amounts are off), so only Kaplan-Meier curves, waiting counts
+  and the test are published. Not on the site yet.
 
 ## Next
-- AI feature 2 (time to coverage), then feature 3 and the site pages (docs/ai-design.md), when the
-  owner says so.
+- AI feature 3 (theme gap map), then the site pages (docs/ai-design.md), when the owner says so.
+- Open choice: a second try at the coverage model, scored on the unused cutoff 2025-10.
+- Open question: Urdu's mass creation in March to July 2026 is mostly not bot-flagged and counts as
+  human in the core lag measures.
 - Maintenance: publish (watchdog-backed), weekly report, hourly site rebuild.
 
 ## Owner items

@@ -80,6 +80,9 @@ open multilingual model (LaBSE) on the Actions runners. Tested against links add
 recorded translations, it passed in 6 of 20 languages; the rest are published as not reliable or
 not enough evidence ([design and results](docs/ai-design.md)).
 
+Time to coverage (`babel coverage`) publishes survival curves per language. A hazard model was also
+tried, but it lost to those curves in its backtest, so its estimates are not published.
+
 ## Benchmarks
 [docs/benchmarks.md](docs/benchmarks.md):
 - DuckDB rolls up 72.4 M revisions in 104 s on a laptop.

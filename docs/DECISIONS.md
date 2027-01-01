@@ -2,6 +2,17 @@
 
 Newest first. Each: context, choice, why.
 
+## ADR-022 (2027-01-01) Time to coverage ships Kaplan-Meier, not the model
+- Context: pass marks were fixed before the run. The hazard model (scikit-learn, BSD-3-Clause) had a
+  worse Brier score than both per-language Kaplan-Meier baselines.
+- Choice: publish the curves, the waiting counts and the failed backtest; no model estimates.
+- Why: the rule was set in advance. Tuning again on the same test would make its result worthless.
+
+## ADR-021 (2027-01-01) Missing links are published as suggestions, per language
+- Choice: LaBSE (ADR-019) plus romanised titles and a small scoring model; suggestions only for the
+  six languages that passed, never merged into the lag measures. Vectors cached in `data-ai-links`.
+- Why: 14 of 20 languages lack proof, and the accepted links would hardly move measured lag.
+
 ## ADR-020 (2026-12-28) Weekly report: a local open model first, then Groq; OpenRouter removed
 - Context (owner): use Groq instead of OpenRouter, and open models before Groq.
 - Choice: Qwen3-4B (Q4_K_M, Apache-2.0) on llama.cpp (MIT) on the Actions runner, pinned by SHA-256

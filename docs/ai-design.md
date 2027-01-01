@@ -151,6 +151,30 @@ Six of 20 languages pass. 3,221 suggestions are listed, in those languages only.
   multiplied by the lowest and highest observed / expected ratio it had. That is the range of its
   own past errors, not a confidence interval, and it never changes which model was chosen.
 
+### Feature 2 result (2027-01-01, Actions run 53140621828)
+**The model fails; Kaplan-Meier ships.** No language gets a model estimate. Test at 2023-10, 20
+languages, 327 million waiting topic and language pairs, 292,854 covered within 24 months.
+
+| Method | Integrated Brier score | Expected / observed, 24 months | Concordance, 24 months |
+|---|---|---|---|
+| Logistic hazard model (chosen) | 0.00059 | 0.00110 / 0.00090 | 0.894 |
+| Kaplan-Meier, all history | 0.00058 | 0.00181 / 0.00090 | 0.683 |
+| Kaplan-Meier, last 24 months | 0.00058 | 0.00139 / 0.00090 | 0.765 |
+
+- **Error:** both baselines beat the model (95% interval of the difference below 0). It beats both
+  in one language, bn, whose observed / expected ratio is out of range. Both tree models were worse
+  than the logistic one on the tuning cutoff, and no candidate beat Kaplan-Meier there either.
+- **Order, not size:** the model ranks which topics come next far better than topic age does, but
+  gets the amounts wrong. It expects 13 to 45 times too much in am, so and zu at 24 months.
+- **Likely cause, not tested:** the penalty in the logistic fit pulls every language's level towards
+  the average, and the weighting leaves small languages few effective events. The test cutoff has
+  now been used, so a repaired model needs an unused one: 2025-10, scored to 2026-10.
+- The 5-point decile rule was met, which shows how little it asks of chances this small.
+- **Curves are descriptions, not forecasts:** a language's pace changes a lot between years. Their
+  intervals cover counting error only.
+- **Urdu:** about 420,000 articles were created from March to July 2026, 175,732 of them in June
+  with 6,069 flagged as bot-made. Its "last 24 months" curve reflects that burst.
+
 ## Feature 3: theme gap map
 Starts only if feature 1 or 2 ships. Fixed seeds; themes must be stable (adjusted Rand index
 >= 0.6 over 5 seeds) and names must use words found in the members' labels.

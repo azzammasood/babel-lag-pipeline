@@ -1,0 +1,641 @@
+{
+ "snapshot": "2026-10",
+ "seconds": {
+  "logistic": 15.7,
+  "trees_31": 90.5,
+  "trees_63": 109.7,
+  "total": 455.2
+ },
+ "tuning_brier": {
+  "logistic": 0.0003045710879840314,
+  "trees_31": 0.0003478902044676954,
+  "trees_63": 0.0004016178482336425,
+  "km_all": 0.00030260333484230056,
+  "km_recent": 0.0003023497898619275
+ },
+ "chosen": "logistic",
+ "importance": {
+  "language": 0.0014534314280643112,
+  "topic age": 0.0015138115876223157,
+  "languages that have it": -0.007192971366336565,
+  "recent gains": -0.004354620874689408,
+  "began in English": -0.0018776917897179723,
+  "Kaplan-Meier rates": -0.003541707620674295,
+  "which Wikipedias have it": 0.004522636609725739
+ },
+ "deciles": [
+  {
+   "decile": 1,
+   "expected": 7.992548376935051e-05,
+   "observed": 3.4189796245972328e-06
+  },
+  {
+   "decile": 2,
+   "expected": 0.00012952265330847955,
+   "observed": 3.295295345517478e-06
+  },
+  {
+   "decile": 3,
+   "expected": 0.0001718209644785784,
+   "observed": 6.185028196009392e-05
+  },
+  {
+   "decile": 4,
+   "expected": 0.00021303598241644635,
+   "observed": 1.838758499653038e-05
+  },
+  {
+   "decile": 5,
+   "expected": 0.0002445402209957126,
+   "observed": 2.5295392531299478e-05
+  },
+  {
+   "decile": 6,
+   "expected": 0.00027714502998350924,
+   "observed": 6.41956186696982e-05
+  },
+  {
+   "decile": 7,
+   "expected": 0.00033098260192082645,
+   "observed": 0.0001612314091877681
+  },
+  {
+   "decile": 8,
+   "expected": 0.0004407035704772283,
+   "observed": 0.0004956873573962791
+  },
+  {
+   "decile": 9,
+   "expected": 0.0005795062596672735,
+   "observed": 0.0008285921541350404
+  },
+  {
+   "decile": 10,
+   "expected": 0.002131762066245889,
+   "observed": 0.0029009647955442253
+  }
+ ],
+ "observed_over_expected": {
+  "2019-10": {
+   "amwiki": [
+    0.023,
+    0.017
+   ],
+   "bnwiki": [
+    2.245,
+    1.768
+   ],
+   "cywiki": [
+    0.485,
+    0.323
+   ],
+   "elwiki": [
+    1.561,
+    1.402
+   ],
+   "eowiki": [
+    2.009,
+    1.702
+   ],
+   "hawiki": [
+    0.279,
+    0.694
+   ],
+   "hiwiki": [
+    1.411,
+    1.044
+   ],
+   "igwiki": [
+    0.075,
+    0.203
+   ],
+   "mrwiki": [
+    0.596,
+    0.582
+   ],
+   "mswiki": [
+    1.712,
+    1.214
+   ],
+   "newiki": [
+    0.345,
+    0.207
+   ],
+   "pawiki": [
+    0.546,
+    0.343
+   ],
+   "sowiki": [
+    0.114,
+    0.183
+   ],
+   "swwiki": [
+    0.841,
+    0.725
+   ],
+   "tawiki": [
+    1.395,
+    1.222
+   ],
+   "tewiki": [
+    0.355,
+    0.432
+   ],
+   "tlwiki": [
+    0.557,
+    0.512
+   ],
+   "urwiki": [
+    0.954,
+    0.794
+   ],
+   "yowiki": [
+    0.233,
+    0.161
+   ],
+   "zuwiki": [
+    1.102,
+    1.213
+   ]
+  },
+  "2020-10": {
+   "amwiki": [
+    0.021,
+    0.028
+   ],
+   "bnwiki": [
+    1.459,
+    1.086
+   ],
+   "cywiki": [
+    0.261,
+    0.213
+   ],
+   "elwiki": [
+    1.463,
+    1.234
+   ],
+   "eowiki": [
+    1.613,
+    1.366
+   ],
+   "hawiki": [
+    1.22,
+    0.881
+   ],
+   "hiwiki": [
+    0.88,
+    0.671
+   ],
+   "igwiki": [
+    0.281,
+    1.57
+   ],
+   "mrwiki": [
+    0.566,
+    0.487
+   ],
+   "mswiki": [
+    0.959,
+    0.702
+   ],
+   "newiki": [
+    0.121,
+    0.1
+   ],
+   "pawiki": [
+    0.232,
+    0.24
+   ],
+   "sowiki": [
+    0.199,
+    0.18
+   ],
+   "swwiki": [
+    0.642,
+    0.632
+   ],
+   "tawiki": [
+    1.133,
+    0.789
+   ],
+   "tewiki": [
+    0.566,
+    0.558
+   ],
+   "tlwiki": [
+    0.487,
+    0.372
+   ],
+   "urwiki": [
+    0.773,
+    1.038
+   ],
+   "yowiki": [
+    0.116,
+    0.133
+   ],
+   "zuwiki": [
+    0.805,
+    0.35
+   ]
+  },
+  "2021-10": {
+   "amwiki": [
+    0.065,
+    0.048
+   ],
+   "bnwiki": [
+    1.0,
+    0.765
+   ],
+   "cywiki": [
+    0.259,
+    0.214
+   ],
+   "elwiki": [
+    1.159,
+    0.917
+   ],
+   "eowiki": [
+    1.352,
+    1.04
+   ],
+   "hawiki": [
+    0.574,
+    0.782
+   ],
+   "hiwiki": [
+    0.687,
+    0.51
+   ],
+   "igwiki": [
+    2.667,
+    1.753
+   ],
+   "mrwiki": [
+    0.506,
+    0.347
+   ],
+   "mswiki": [
+    0.702,
+    0.515
+   ],
+   "newiki": [
+    0.16,
+    0.198
+   ],
+   "pawiki": [
+    0.376,
+    0.837
+   ],
+   "sowiki": [
+    0.188,
+    0.094
+   ],
+   "swwiki": [
+    0.769,
+    0.448
+   ],
+   "tawiki": [
+    0.625,
+    0.573
+   ],
+   "tewiki": [
+    0.628,
+    0.691
+   ],
+   "tlwiki": [
+    0.353,
+    0.195
+   ],
+   "urwiki": [
+    1.442,
+    1.278
+   ],
+   "yowiki": [
+    0.25,
+    0.214
+   ],
+   "zuwiki": [
+    0.025,
+    0.039
+   ]
+  },
+  "2022-10": {
+   "amwiki": [
+    0.038,
+    0.03
+   ],
+   "bnwiki": [
+    1.335,
+    1.197
+   ],
+   "cywiki": [
+    0.312,
+    0.198
+   ],
+   "elwiki": [
+    1.363,
+    1.138
+   ],
+   "eowiki": [
+    1.578,
+    1.192
+   ],
+   "hawiki": [
+    1.609,
+    1.432
+   ],
+   "hiwiki": [
+    0.791,
+    0.545
+   ],
+   "igwiki": [
+    0.693,
+    1.065
+   ],
+   "mrwiki": [
+    0.422,
+    0.381
+   ],
+   "mswiki": [
+    0.793,
+    1.043
+   ],
+   "newiki": [
+    0.347,
+    0.237
+   ],
+   "pawiki": [
+    1.774,
+    0.958
+   ],
+   "sowiki": [
+    0.041,
+    0.028
+   ],
+   "swwiki": [
+    0.365,
+    0.469
+   ],
+   "tawiki": [
+    1.15,
+    0.993
+   ],
+   "tewiki": [
+    1.09,
+    1.097
+   ],
+   "tlwiki": [
+    0.153,
+    0.163
+   ],
+   "urwiki": [
+    1.677,
+    1.402
+   ],
+   "yowiki": [
+    0.242,
+    0.186
+   ],
+   "zuwiki": [
+    0.155,
+    0.1
+   ]
+  },
+  "2023-10": {
+   "amwiki": [
+    0.033,
+    0.022
+   ],
+   "bnwiki": [
+    1.567,
+    1.3
+   ],
+   "cywiki": [
+    0.182,
+    0.161
+   ],
+   "elwiki": [
+    1.299,
+    1.169
+   ],
+   "eowiki": [
+    1.222,
+    1.087
+   ],
+   "hawiki": [
+    1.434,
+    1.388
+   ],
+   "hiwiki": [
+    0.55,
+    0.477
+   ],
+   "igwiki": [
+    1.884,
+    1.049
+   ],
+   "mrwiki": [
+    0.539,
+    0.386
+   ],
+   "mswiki": [
+    1.732,
+    1.015
+   ],
+   "newiki": [
+    0.178,
+    0.125
+   ],
+   "pawiki": [
+    0.345,
+    0.309
+   ],
+   "sowiki": [
+    0.037,
+    0.076
+   ],
+   "swwiki": [
+    0.896,
+    1.275
+   ],
+   "tawiki": [
+    1.163,
+    0.828
+   ],
+   "tewiki": [
+    1.271,
+    1.163
+   ],
+   "tlwiki": [
+    0.307,
+    0.229
+   ],
+   "urwiki": [
+    1.482,
+    1.229
+   ],
+   "yowiki": [
+    0.193,
+    0.166
+   ],
+   "zuwiki": [
+    0.081,
+    0.057
+   ]
+  },
+  "2024-10": {
+   "amwiki": [
+    0.033,
+    0.034
+   ],
+   "bnwiki": [
+    1.14,
+    0.847
+   ],
+   "cywiki": [
+    0.253,
+    0.161
+   ],
+   "elwiki": [
+    1.149,
+    0.85
+   ],
+   "eowiki": [
+    1.136,
+    0.836
+   ],
+   "hawiki": [
+    1.281,
+    1.684
+   ],
+   "hiwiki": [
+    0.604,
+    0.506
+   ],
+   "igwiki": [
+    0.34,
+    0.254
+   ],
+   "mrwiki": [
+    0.343,
+    0.239
+   ],
+   "mswiki": [
+    0.448,
+    0.428
+   ],
+   "newiki": [
+    0.142,
+    0.143
+   ],
+   "pawiki": [
+    0.484,
+    0.227
+   ],
+   "sowiki": [
+    0.271,
+    1.165
+   ],
+   "swwiki": [
+    1.597,
+    1.709
+   ],
+   "tawiki": [
+    0.637,
+    0.689
+   ],
+   "tewiki": [
+    1.021,
+    0.775
+   ],
+   "tlwiki": [
+    0.238,
+    0.214
+   ],
+   "urwiki": [
+    1.082,
+    8.033
+   ],
+   "yowiki": [
+    0.24,
+    0.448
+   ],
+   "zuwiki": [
+    0.075,
+    0.172
+   ]
+  }
+ },
+ "ships": false,
+ "beats_baselines": {
+  "all": false,
+  "amwiki": false,
+  "bnwiki": true,
+  "cywiki": false,
+  "elwiki": false,
+  "eowiki": false,
+  "hawiki": false,
+  "hiwiki": false,
+  "igwiki": false,
+  "mrwiki": false,
+  "mswiki": false,
+  "newiki": false,
+  "pawiki": false,
+  "sowiki": false,
+  "swwiki": false,
+  "tawiki": false,
+  "tewiki": false,
+  "tlwiki": false,
+  "urwiki": false,
+  "yowiki": false,
+  "zuwiki": false
+ },
+ "ratio_ok": {
+  "amwiki": false,
+  "bnwiki": false,
+  "cywiki": false,
+  "elwiki": true,
+  "eowiki": true,
+  "hawiki": true,
+  "hiwiki": false,
+  "igwiki": false,
+  "mrwiki": false,
+  "mswiki": false,
+  "newiki": false,
+  "pawiki": false,
+  "sowiki": false,
+  "swwiki": true,
+  "tawiki": true,
+  "tewiki": true,
+  "tlwiki": false,
+  "urwiki": true,
+  "yowiki": false,
+  "zuwiki": false
+ },
+ "status": {
+  "amwiki": "not reliable",
+  "bnwiki": "not reliable",
+  "cywiki": "not reliable",
+  "elwiki": "not reliable",
+  "eowiki": "not reliable",
+  "hawiki": "not reliable",
+  "hiwiki": "not reliable",
+  "igwiki": "not reliable",
+  "mrwiki": "not reliable",
+  "mswiki": "not reliable",
+  "newiki": "not reliable",
+  "pawiki": "not reliable",
+  "sowiki": "not reliable",
+  "swwiki": "not reliable",
+  "tawiki": "not reliable",
+  "tewiki": "not reliable",
+  "tlwiki": "not reliable",
+  "urwiki": "not reliable",
+  "yowiki": "not reliable",
+  "zuwiki": "not reliable"
+ },
+ "model": "logistic (scikit-learn), 4 half-year steps"
+}
