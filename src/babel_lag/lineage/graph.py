@@ -55,6 +55,13 @@ JOBS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "export_link_languages": (("gold_link_languages",), ("export_link_languages",)),
     "export_link_candidates": (("gold_link_candidates",), ("export_link_candidates",)),
     "export_link_eval": (("gold_link_eval",), ("export_link_eval",)),
+    "coverage_fit": (
+        ("silver_page_creations", "silver_sitelinks"),
+        ("gold_coverage_curves", "gold_coverage_estimates", "gold_coverage_eval"),
+    ),
+    "export_coverage_curves": (("gold_coverage_curves",), ("export_coverage_curves",)),
+    "export_coverage_estimates": (("gold_coverage_estimates",), ("export_coverage_estimates",)),
+    "export_coverage_eval": (("gold_coverage_eval",), ("export_coverage_eval",)),
 }
 
 # output dataset -> {output column: [(input dataset, input column), ...]}

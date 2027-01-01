@@ -1,0 +1,79 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: babel-lag-export-coverage-curves
+name: export_coverage_curves
+version: 1.0.0
+status: active
+domain: knowledge-spread
+dataProduct: babel-lag
+description:
+  purpose: 'Time to coverage: share of topics that reached each language within 6 to 60 months, with intervals.'
+  usage: Aggregates for the Babel Lag site and method; never per-editor analysis.
+  limitations: Wikipedia only; milestone 2 covers a 20-language slice (ADR-007).
+team:
+- username: babel-lag
+  role: owner
+servers:
+- server: local
+  type: local
+  format: delta
+  path: export/v1/coverage_curves.json
+schema:
+- name: export_coverage_curves
+  physicalName: export_coverage_curves
+  physicalType: table
+  logicalType: object
+  description: 'Time to coverage: share of topics that reached each language within 6 to 60 months, with
+    intervals.'
+  tags:
+  - export
+  - public-aggregate
+  properties:
+  - name: wiki
+    logicalType: string
+    physicalType: string
+    description: Language edition (wiki database name).
+    classification: public
+  - name: basis
+    logicalType: string
+    physicalType: string
+    description: 'Which months count: all history, or the last 24 months (current pace).'
+    classification: public
+  - name: months
+    logicalType: string
+    physicalType: string
+    description: Months since the topic's first article in any language.
+    classification: public
+  - name: reached
+    logicalType: string
+    physicalType: string
+    description: Kaplan-Meier share of topics begun in another language that have an article here by then
+      (0-1).
+    classification: public
+  - name: reached_low
+    logicalType: string
+    physicalType: string
+    description: Lower end of the 95% interval (Greenwood, log-log).
+    classification: public
+  - name: reached_high
+    logicalType: string
+    physicalType: string
+    description: Upper end of the 95% interval (Greenwood, log-log).
+    classification: public
+  - name: snapshot
+    logicalType: string
+    physicalType: string
+    description: Last month of history used (YYYY-MM).
+    classification: public
+slaProperties:
+- property: frequency
+  value: 44640
+  unit: m
+tags:
+- babel-lag
+- export
+customProperties:
+- property: license
+  value: CC0 (Wikimedia)
+- property: containsPersonalData
+  value: 'false'

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "coverage_estimates row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wiki",
+    "languages_band",
+    "topics_waiting",
+    "status",
+    "snapshot",
+    "chance_12m",
+    "chance_12m_low",
+    "chance_12m_high",
+    "chance_24m",
+    "chance_24m_low",
+    "chance_24m_high"
+  ],
+  "properties": {
+    "wiki": {
+      "type": "string",
+      "pattern": "^[a-z_]+wiki$"
+    },
+    "languages_band": {
+      "enum": [
+        "1",
+        "2-4",
+        "5-9",
+        "10-29",
+        "30+"
+      ]
+    },
+    "topics_waiting": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "reliable",
+        "not reliable"
+      ]
+    },
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    },
+    "chance_12m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chance_12m_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chance_12m_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chance_24m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chance_24m_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chance_24m_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

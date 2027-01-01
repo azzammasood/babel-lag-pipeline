@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T08:16:47.078075+00:00",
+ "generated_at": "2027-01-01T12:40:46.298299+00:00",
  "nodes": [
   {
    "id": "eventstreams",
@@ -167,6 +167,36 @@
    "layer": "source"
   },
   {
+   "id": "gold_coverage_curves",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_coverage_curves",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "gold_coverage_estimates",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_coverage_estimates",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
+   "id": "gold_coverage_eval",
+   "kind": "dataset",
+   "layer": "gold"
+  },
+  {
+   "id": "export_coverage_eval",
+   "kind": "dataset",
+   "layer": "export"
+  },
+  {
    "id": "job:collect_live",
    "kind": "job",
    "layer": "job"
@@ -287,6 +317,26 @@
    "layer": "job"
   },
   {
+   "id": "job:coverage_fit",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_coverage_curves",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_coverage_estimates",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
+   "id": "job:export_coverage_eval",
+   "kind": "job",
+   "layer": "job"
+  },
+  {
    "id": "dbt:mart_language_index",
    "kind": "dbt_model",
    "layer": "dbt"
@@ -317,6 +367,18 @@
   {
    "from": "gold_backtests",
    "to": "job:export_backtests"
+  },
+  {
+   "from": "gold_coverage_curves",
+   "to": "job:export_coverage_curves"
+  },
+  {
+   "from": "gold_coverage_estimates",
+   "to": "job:export_coverage_estimates"
+  },
+  {
+   "from": "gold_coverage_eval",
+   "to": "job:export_coverage_eval"
   },
   {
    "from": "gold_coverage_lag",
@@ -387,8 +449,32 @@
    "to": "landing_live_batches"
   },
   {
+   "from": "job:coverage_fit",
+   "to": "gold_coverage_curves"
+  },
+  {
+   "from": "job:coverage_fit",
+   "to": "gold_coverage_estimates"
+  },
+  {
+   "from": "job:coverage_fit",
+   "to": "gold_coverage_eval"
+  },
+  {
    "from": "job:export_backtests",
    "to": "export_backtests"
+  },
+  {
+   "from": "job:export_coverage_curves",
+   "to": "export_coverage_curves"
+  },
+  {
+   "from": "job:export_coverage_estimates",
+   "to": "export_coverage_estimates"
+  },
+  {
+   "from": "job:export_coverage_eval",
+   "to": "export_coverage_eval"
   },
   {
    "from": "job:export_languages",
@@ -512,6 +598,10 @@
   },
   {
    "from": "silver_page_creations",
+   "to": "job:coverage_fit"
+  },
+  {
+   "from": "silver_page_creations",
    "to": "job:links_decide"
   },
   {
@@ -533,6 +623,10 @@
   {
    "from": "silver_pageviews_daily",
    "to": "job:rollup_gold_item_pageviews"
+  },
+  {
+   "from": "silver_sitelinks",
+   "to": "job:coverage_fit"
   },
   {
    "from": "silver_sitelinks",

@@ -236,6 +236,31 @@ def backfill_assemble(days: int = 7) -> None:
     typer.echo(json.dumps(counts))
 
 
+coverage_app = typer.Typer(no_args_is_help=True, help="Time to coverage (docs/ai-design.md).")
+app.add_typer(coverage_app, name="coverage")
+
+
+@coverage_app.command("prepare")
+def coverage_prepare(pages: Path) -> None:
+    """First eligible article per topic and Wikipedia, from the page facts and the latest links."""
+    from babel_lag.coverage.prepare import prepare
+    from babel_lag.dumps.fetch import DOWNLOADS, download
+    from babel_lag.policy import load_slice
+
+    name = "wikidatawiki-latest-wb_items_per_site.sql.gz"
+    dump = DOWNLOADS / "sitelinks-all.sql.gz"
+    download(f"{load_slice()['mirrors']['latest']}/wikidatawiki/latest/{name}", dump)
+    typer.echo(prepare(pages, dump))
+
+
+@coverage_app.command("fit")
+def coverage_fit() -> None:
+    """Choose, backtest and apply the model; writes the gold tables and summary.json."""
+    from babel_lag.coverage.fit import fit
+
+    typer.echo(json.dumps(fit()))
+
+
 links_app = typer.Typer(no_args_is_help=True, help="Missing-link finder (docs/ai-design.md).")
 app.add_typer(links_app, name="links")
 

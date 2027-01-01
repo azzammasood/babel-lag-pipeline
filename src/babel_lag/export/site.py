@@ -47,6 +47,10 @@ DATASETS = {
                        "language"),
     "link_candidates": ("gold_link_candidates", ["history", "sitelinks", "wikipedia_api"], "item"),
     "link_eval": ("gold_link_eval", ["history", "sitelinks", "wikipedia_api"], "language"),
+    # time to coverage (docs/ai-design.md), a separate workflow
+    "coverage_curves": ("gold_coverage_curves", ["history", "sitelinks"], "language"),
+    "coverage_estimates": ("gold_coverage_estimates", ["history", "sitelinks"], "language"),
+    "coverage_eval": ("gold_coverage_eval", ["history", "sitelinks"], "language"),
 }  # fmt: skip
 MAY_BE_EMPTY = {"spreading", "link_candidates"}  # nothing spreading, or no language passed
 
@@ -59,6 +63,9 @@ BATCH_COLUMNS = {
     "link_languages": None,  # None: the columns of its row schema
     "link_candidates": None,
     "link_eval": None,
+    "coverage_curves": None,
+    "coverage_estimates": None,
+    "coverage_eval": None,
 }  # fmt: skip
 
 

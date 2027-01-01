@@ -126,6 +126,31 @@ Six of 20 languages pass. 3,221 suggestions are listed, in those languages only.
 - Bias stated on the page: the dump has current titles, links and redirects; deleted pages are
   excluded, so past coverage is seen through what survived.
 
+### Feature 2 details (fixed 2027-01-01, before any result)
+- **Topics:** items with an eligible article anywhere. For language L: topics first written in
+  another language. Months are the unit. A topic is at risk in L from its first article, or from
+  L's first article if that came later (delayed entry).
+- **Question scored:** for a topic L does not have at the cutoff, the chance that L gets it within
+  6, 12, 18 and 24 months. The integrated Brier score is the mean over those four points.
+- **Baselines, both must be beaten:** per-language Kaplan-Meier by topic age, (a) on all history
+  before the cutoff, (b) on the 24 months before it, which follows a language's current pace.
+- **Candidates:** a discrete-time hazard model in half-year steps, as a logistic regression or as
+  gradient-boosted trees (two sizes). Features at the cutoff: language, topic age, languages that
+  have it, languages gained in 3 and 12 months, which of 13 large and the 20 slice Wikipedias have
+  it, whether it began in English, the two Kaplan-Meier rates, and L's rate over 12 months.
+- **Recipe, the same at every cutoff C:** learn from the topics as they stood at C-24 and C-12
+  months, with outcomes up to C only. The candidate is chosen at 2022-10 on 12-month outcomes (to
+  2023-10), then scored at 2023-10. That replaces "fit 2021, tune 2022" with no later data.
+- **Sampling:** every pair that was covered in the window, plus topics that were not, drawn by a hash
+  of the item and weighted back. Languages count equally. Intervals resample items.
+- **Stricter calibration:** most 1-year chances are far below 5%, so the 5-point rule alone would
+  pass almost any model. **Per language**, estimates are shown only if the model beats both baselines
+  (95% interval below 0) and observed / expected coverage is within 0.67 to 1.5 at 12 and 24 months.
+  Other languages get the Kaplan-Meier curve only.
+- **Published range:** the recipe is replayed at October 2019 to 2024; a language's estimate is
+  multiplied by the lowest and highest observed / expected ratio it had. That is the range of its
+  own past errors, not a confidence interval, and it never changes which model was chosen.
+
 ## Feature 3: theme gap map
 Starts only if feature 1 or 2 ships. Fixed seeds; themes must be stable (adjusted Rand index
 >= 0.6 over 5 seeds) and names must use words found in the members' labels.

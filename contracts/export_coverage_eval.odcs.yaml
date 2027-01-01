@@ -1,0 +1,128 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: babel-lag-export-coverage-eval
+name: export_coverage_eval
+version: 1.0.0
+status: active
+domain: knowledge-spread
+dataProduct: babel-lag
+description:
+  purpose: 'Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language,
+    tier and family.'
+  usage: Aggregates for the Babel Lag site and method; never per-editor analysis.
+  limitations: Wikipedia only; milestone 2 covers a 20-language slice (ADR-007).
+team:
+- username: babel-lag
+  role: owner
+servers:
+- server: local
+  type: local
+  format: delta
+  path: export/v1/coverage_eval.json
+schema:
+- name: export_coverage_eval
+  physicalName: export_coverage_eval
+  physicalType: table
+  logicalType: object
+  description: 'Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language,
+    tier and family.'
+  tags:
+  - export
+  - public-aggregate
+  properties:
+  - name: slice
+    logicalType: string
+    physicalType: string
+    description: All languages, a size tier, a language family, or one wiki.
+    classification: public
+  - name: method
+    logicalType: string
+    physicalType: string
+    description: model, km_all (Kaplan-Meier, all history) or km_recent (Kaplan-Meier, last 24 months).
+    classification: public
+  - name: topics_waiting
+    logicalType: string
+    physicalType: string
+    description: Topic and language pairs without an article at the test cutoff.
+    classification: public
+  - name: covered_24m
+    logicalType: string
+    physicalType: string
+    description: Of those, pairs covered within 24 months.
+    classification: public
+  - name: brier
+    logicalType: string
+    physicalType: string
+    description: Integrated Brier score over 6, 12, 18 and 24 months (lower is better).
+    classification: public
+  - name: brier_gain
+    logicalType: string
+    physicalType: string
+    description: 'Baselines only: this method''s Brier score minus the model''s (above 0: the model is
+      better).'
+    classification: public
+  - name: brier_gain_low
+    logicalType: string
+    physicalType: string
+    description: Lower end of the 95% interval of brier_gain (items resampled).
+    classification: public
+  - name: brier_gain_high
+    logicalType: string
+    physicalType: string
+    description: Upper end of the 95% interval of brier_gain (items resampled).
+    classification: public
+  - name: observed_12m
+    logicalType: string
+    physicalType: string
+    description: Share of waiting topics that were covered within 12 months.
+    classification: public
+  - name: expected_12m
+    logicalType: string
+    physicalType: string
+    description: Share the method expected within 12 months.
+    classification: public
+  - name: concordance_12m
+    logicalType: string
+    physicalType: string
+    description: Chance that a topic covered within 12 months was ranked above one that was not (0.5 is
+      guessing).
+    classification: public
+  - name: observed_24m
+    logicalType: string
+    physicalType: string
+    description: Share of waiting topics that were covered within 24 months.
+    classification: public
+  - name: expected_24m
+    logicalType: string
+    physicalType: string
+    description: Share the method expected within 24 months.
+    classification: public
+  - name: concordance_24m
+    logicalType: string
+    physicalType: string
+    description: Chance that a topic covered within 24 months was ranked above one that was not (0.5 is
+      guessing).
+    classification: public
+  - name: status
+    logicalType: string
+    physicalType: string
+    description: 'Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of
+      one wiki.'
+    classification: public
+  - name: test_cutoff
+    logicalType: string
+    physicalType: string
+    description: Month the predictions were made from (YYYY-MM).
+    classification: public
+slaProperties:
+- property: frequency
+  value: 44640
+  unit: m
+tags:
+- babel-lag
+- export
+customProperties:
+- property: license
+  value: CC0 (Wikimedia)
+- property: containsPersonalData
+  value: 'false'

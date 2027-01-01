@@ -44,6 +44,9 @@ DESCRIPTIONS = {
     "gold_link_languages": "Missing-link finder: tests, status and corrected lag per language.",
     "gold_link_candidates": "Missing-link finder: proposed items for unlinked articles.",
     "gold_link_eval": "Missing-link finder: every test by language, tier and family.",
+    "gold_coverage_curves": "Time to coverage: Kaplan-Meier curves per language.",
+    "gold_coverage_estimates": "Time to coverage: estimated chances for waiting topics.",
+    "gold_coverage_eval": "Time to coverage: the backtest by language, tier and family.",
 }
 
 
@@ -185,7 +188,9 @@ def import_gold(src: Path) -> dict[str, int]:
             print(f"backfill gold skipped: reference_set {sorted(map(str, refs))} is not 'all'")
             return out
     for table in ("gold_language_lag", "gold_language_demand", "gold_backtests", "gold_update_lag",
-                  "gold_link_languages", "gold_link_candidates", "gold_link_eval"):  # fmt: skip
+                  "gold_link_languages", "gold_link_candidates", "gold_link_eval",
+                  "gold_coverage_curves", "gold_coverage_estimates",
+                  "gold_coverage_eval"):  # fmt: skip
         f = src / f"{table}.parquet"
         if f.exists():
             import pyarrow.parquet as pq

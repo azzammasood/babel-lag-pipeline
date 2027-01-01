@@ -69,9 +69,8 @@ def _count(con: Any, table: str) -> int:
     return con.execute(f"SELECT count(*) FROM {table}").fetchall()[0][0]
 
 
-def prepare(pages: Path, november: Path, dump: Path, out: Path = OUT) -> dict[str, int]:
-    out.mkdir(parents=True, exist_ok=True)
-    db = out / "prepare.duckdb"
+def open_history(pages: Path, dump: Path, db: Path) -> tuple[Any, dict[str, int]]:
+    """A database with the view `pages` (every Wikipedia) and the table `links` (the dump)."""
     db.unlink(missing_ok=True)
     con = _con()
     con.execute(f"ATTACH '{db.as_posix()}' AS a")
@@ -81,12 +80,18 @@ def prepare(pages: Path, november: Path, dump: Path, out: Path = OUT) -> dict[st
              if p.stem.removeprefix("pages_") in wikis]  # fmt: skip
     con.execute("CREATE VIEW pages AS SELECT * FROM read_parquet([" +
                 ", ".join(f"'{f}'" for f in files) + "])")  # fmt: skip
+    con.execute(f"CREATE TABLE links AS {SITELINKS_SQL}", [dump.as_posix(), wikis])
+    return con, {"wikis": len(files), "links": _count(con, "links")}
+
+
+def prepare(pages: Path, november: Path, dump: Path, out: Path = OUT) -> dict[str, int]:
+    out.mkdir(parents=True, exist_ok=True)
+    db = out / "prepare.duckdb"
+    con, counts = open_history(pages, dump, db)
     con.execute(f"CREATE TABLE november AS SELECT * FROM read_parquet('{november.as_posix()}')")
     con.execute("CREATE TABLE slice (wiki VARCHAR)")
     con.executemany("INSERT INTO slice VALUES (?)",
                     [[f"{code}wiki"] for code in load_slice()["languages"]])  # fmt: skip
-    con.execute(f"CREATE TABLE links AS {SITELINKS_SQL}", [dump.as_posix(), wikis])
-    counts = {"wikis": len(files), "links": _count(con, "links")}
     for name, sql in SQL.items():
         con.execute(f"CREATE TABLE {name} AS {sql}")
         counts[name] = _count(con, name)

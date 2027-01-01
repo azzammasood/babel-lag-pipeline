@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "coverage_curves row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wiki",
+    "basis",
+    "months",
+    "reached",
+    "reached_low",
+    "reached_high",
+    "snapshot"
+  ],
+  "properties": {
+    "wiki": {
+      "type": "string",
+      "pattern": "^[a-z_]+wiki$"
+    },
+    "basis": {
+      "enum": [
+        "all history",
+        "last 24 months"
+      ]
+    },
+    "months": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reached": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reached_low": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reached_high": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    }
+  }
+}

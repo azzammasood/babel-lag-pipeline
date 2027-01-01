@@ -462,3 +462,113 @@ datasets:
     physical: w/api.php?action=query (pageprops, cxpublishedtranslations)
     description: 'Wikipedia APIs, outside answers for the missing-link finder: an article''s Wikidata item today, and the English source of published translations (titles only, 1 call per second).'
     freshness_sla: monthly
+  - name: gold_coverage_curves
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_coverage_curves (release data-gold gold_coverage_curves.parquet)
+    description: 'Time to coverage: share of topics that reached each language within 6 to 60 months, with intervals.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      basis: 'Which months count: all history, or the last 24 months (current pace).'
+      months: Months since the topic's first article in any language.
+      reached: Kaplan-Meier share of topics begun in another language that have an article here by then (0-1).
+      reached_low: Lower end of the 95% interval (Greenwood, log-log).
+      reached_high: Upper end of the 95% interval (Greenwood, log-log).
+      snapshot: Last month of history used (YYYY-MM).
+  - name: export_coverage_curves
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/coverage_curves.json
+    description: 'Time to coverage: share of topics that reached each language within 6 to 60 months, with intervals.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      basis: 'Which months count: all history, or the last 24 months (current pace).'
+      months: Months since the topic's first article in any language.
+      reached: Kaplan-Meier share of topics begun in another language that have an article here by then (0-1).
+      reached_low: Lower end of the 95% interval (Greenwood, log-log).
+      reached_high: Upper end of the 95% interval (Greenwood, log-log).
+      snapshot: Last month of history used (YYYY-MM).
+  - name: gold_coverage_estimates
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_coverage_estimates (release data-gold gold_coverage_estimates.parquet)
+    description: 'Time to coverage: estimated chance that waiting topics reach each language within 12 and 24 months, by how many languages have them. Statistical estimates, not forecasts of what a community will do.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      languages_band: How many Wikipedias have the topic now.
+      topics_waiting: Topics in this band without an article in this language.
+      status: 'Result of the pass marks fixed beforehand: reliable or not reliable.'
+      snapshot: Last month of history used (YYYY-MM).
+      chance_12m: Estimated share of these topics that get an article here within 12 months; only for reliable languages.
+      chance_12m_low: The estimate times the lowest observed / expected ratio of past replays (12 months).
+      chance_12m_high: The estimate times the highest observed / expected ratio of past replays (12 months).
+      chance_24m: Estimated share of these topics that get an article here within 24 months; only for reliable languages.
+      chance_24m_low: The estimate times the lowest observed / expected ratio of past replays (24 months).
+      chance_24m_high: The estimate times the highest observed / expected ratio of past replays (24 months).
+  - name: export_coverage_estimates
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/coverage_estimates.json
+    description: 'Time to coverage: estimated chance that waiting topics reach each language within 12 and 24 months, by how many languages have them. Statistical estimates, not forecasts of what a community will do.'
+    freshness_sla: monthly
+    columns:
+      wiki: Language edition (wiki database name).
+      languages_band: How many Wikipedias have the topic now.
+      topics_waiting: Topics in this band without an article in this language.
+      status: 'Result of the pass marks fixed beforehand: reliable or not reliable.'
+      snapshot: Last month of history used (YYYY-MM).
+      chance_12m: Estimated share of these topics that get an article here within 12 months; only for reliable languages.
+      chance_12m_low: The estimate times the lowest observed / expected ratio of past replays (12 months).
+      chance_12m_high: The estimate times the highest observed / expected ratio of past replays (12 months).
+      chance_24m: Estimated share of these topics that get an article here within 24 months; only for reliable languages.
+      chance_24m_low: The estimate times the lowest observed / expected ratio of past replays (24 months).
+      chance_24m_high: The estimate times the highest observed / expected ratio of past replays (24 months).
+  - name: gold_coverage_eval
+    layer: gold
+    namespace: babel-lag
+    physical: data/lake/gold/gold_coverage_eval (release data-gold gold_coverage_eval.parquet)
+    description: 'Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language, tier and family.'
+    freshness_sla: monthly
+    columns:
+      slice: All languages, a size tier, a language family, or one wiki.
+      method: model, km_all (Kaplan-Meier, all history) or km_recent (Kaplan-Meier, last 24 months).
+      topics_waiting: Topic and language pairs without an article at the test cutoff.
+      covered_24m: Of those, pairs covered within 24 months.
+      brier: Integrated Brier score over 6, 12, 18 and 24 months (lower is better).
+      brier_gain: 'Baselines only: this method''s Brier score minus the model''s (above 0: the model is better).'
+      brier_gain_low: Lower end of the 95% interval of brier_gain (items resampled).
+      brier_gain_high: Upper end of the 95% interval of brier_gain (items resampled).
+      observed_12m: Share of waiting topics that were covered within 12 months.
+      expected_12m: Share the method expected within 12 months.
+      concordance_12m: Chance that a topic covered within 12 months was ranked above one that was not (0.5 is guessing).
+      observed_24m: Share of waiting topics that were covered within 24 months.
+      expected_24m: Share the method expected within 24 months.
+      concordance_24m: Chance that a topic covered within 24 months was ranked above one that was not (0.5 is guessing).
+      status: 'Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of one wiki.'
+      test_cutoff: Month the predictions were made from (YYYY-MM).
+  - name: export_coverage_eval
+    layer: export
+    namespace: babel-lag-export
+    physical: export/v1/coverage_eval.json
+    description: 'Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language, tier and family.'
+    freshness_sla: monthly
+    columns:
+      slice: All languages, a size tier, a language family, or one wiki.
+      method: model, km_all (Kaplan-Meier, all history) or km_recent (Kaplan-Meier, last 24 months).
+      topics_waiting: Topic and language pairs without an article at the test cutoff.
+      covered_24m: Of those, pairs covered within 24 months.
+      brier: Integrated Brier score over 6, 12, 18 and 24 months (lower is better).
+      brier_gain: 'Baselines only: this method''s Brier score minus the model''s (above 0: the model is better).'
+      brier_gain_low: Lower end of the 95% interval of brier_gain (items resampled).
+      brier_gain_high: Upper end of the 95% interval of brier_gain (items resampled).
+      observed_12m: Share of waiting topics that were covered within 12 months.
+      expected_12m: Share the method expected within 12 months.
+      concordance_12m: Chance that a topic covered within 12 months was ranked above one that was not (0.5 is guessing).
+      observed_24m: Share of waiting topics that were covered within 24 months.
+      expected_24m: Share the method expected within 24 months.
+      concordance_24m: Chance that a topic covered within 24 months was ranked above one that was not (0.5 is guessing).
+      status: 'Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of one wiki.'
+      test_cutoff: Month the predictions were made from (YYYY-MM).

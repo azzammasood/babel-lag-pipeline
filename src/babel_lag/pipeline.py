@@ -130,6 +130,9 @@ def export(produced: dict[str, Any]) -> None:
             "export_link_languages",
             "export_link_candidates",
             "export_link_eval",
+            "export_coverage_curves",
+            "export_coverage_estimates",
+            "export_coverage_eval",
         ),
     ) as st:
         counts = site.write_all(produced)

@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-28T08:16:47.078075+00:00",
+ "generated_at": "2027-01-01T12:40:46.298299+00:00",
  "babel_version": "0.1.0",
  "completeness": {
-  "items": 295,
-  "documented": 295,
+  "items": 369,
+  "documented": 369,
   "documented_pct": 100.0
  },
  "datasets": [
@@ -1642,6 +1642,424 @@
    "classification": "public-aggregate",
    "freshness_sla": "monthly",
    "columns": []
+  },
+  {
+   "name": "gold_coverage_curves",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_coverage_curves (release data-gold gold_coverage_curves.parquet)",
+   "description": "Time to coverage: share of topics that reached each language within 6 to 60 months, with intervals.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "basis",
+     "description": "Which months count: all history, or the last 24 months (current pace).",
+     "type": null
+    },
+    {
+     "name": "months",
+     "description": "Months since the topic's first article in any language.",
+     "type": null
+    },
+    {
+     "name": "reached",
+     "description": "Kaplan-Meier share of topics begun in another language that have an article here by then (0-1).",
+     "type": null
+    },
+    {
+     "name": "reached_low",
+     "description": "Lower end of the 95% interval (Greenwood, log-log).",
+     "type": null
+    },
+    {
+     "name": "reached_high",
+     "description": "Upper end of the 95% interval (Greenwood, log-log).",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Last month of history used (YYYY-MM).",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_coverage_curves",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/coverage_curves.json",
+   "description": "Time to coverage: share of topics that reached each language within 6 to 60 months, with intervals.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "basis",
+     "description": "Which months count: all history, or the last 24 months (current pace).",
+     "type": null
+    },
+    {
+     "name": "months",
+     "description": "Months since the topic's first article in any language.",
+     "type": null
+    },
+    {
+     "name": "reached",
+     "description": "Kaplan-Meier share of topics begun in another language that have an article here by then (0-1).",
+     "type": null
+    },
+    {
+     "name": "reached_low",
+     "description": "Lower end of the 95% interval (Greenwood, log-log).",
+     "type": null
+    },
+    {
+     "name": "reached_high",
+     "description": "Upper end of the 95% interval (Greenwood, log-log).",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Last month of history used (YYYY-MM).",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "gold_coverage_estimates",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_coverage_estimates (release data-gold gold_coverage_estimates.parquet)",
+   "description": "Time to coverage: estimated chance that waiting topics reach each language within 12 and 24 months, by how many languages have them. Statistical estimates, not forecasts of what a community will do.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "languages_band",
+     "description": "How many Wikipedias have the topic now.",
+     "type": null
+    },
+    {
+     "name": "topics_waiting",
+     "description": "Topics in this band without an article in this language.",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable or not reliable.",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Last month of history used (YYYY-MM).",
+     "type": null
+    },
+    {
+     "name": "chance_12m",
+     "description": "Estimated share of these topics that get an article here within 12 months; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "chance_12m_low",
+     "description": "The estimate times the lowest observed / expected ratio of past replays (12 months).",
+     "type": null
+    },
+    {
+     "name": "chance_12m_high",
+     "description": "The estimate times the highest observed / expected ratio of past replays (12 months).",
+     "type": null
+    },
+    {
+     "name": "chance_24m",
+     "description": "Estimated share of these topics that get an article here within 24 months; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "chance_24m_low",
+     "description": "The estimate times the lowest observed / expected ratio of past replays (24 months).",
+     "type": null
+    },
+    {
+     "name": "chance_24m_high",
+     "description": "The estimate times the highest observed / expected ratio of past replays (24 months).",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_coverage_estimates",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/coverage_estimates.json",
+   "description": "Time to coverage: estimated chance that waiting topics reach each language within 12 and 24 months, by how many languages have them. Statistical estimates, not forecasts of what a community will do.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "wiki",
+     "description": "Language edition (wiki database name).",
+     "type": null
+    },
+    {
+     "name": "languages_band",
+     "description": "How many Wikipedias have the topic now.",
+     "type": null
+    },
+    {
+     "name": "topics_waiting",
+     "description": "Topics in this band without an article in this language.",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable or not reliable.",
+     "type": null
+    },
+    {
+     "name": "snapshot",
+     "description": "Last month of history used (YYYY-MM).",
+     "type": null
+    },
+    {
+     "name": "chance_12m",
+     "description": "Estimated share of these topics that get an article here within 12 months; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "chance_12m_low",
+     "description": "The estimate times the lowest observed / expected ratio of past replays (12 months).",
+     "type": null
+    },
+    {
+     "name": "chance_12m_high",
+     "description": "The estimate times the highest observed / expected ratio of past replays (12 months).",
+     "type": null
+    },
+    {
+     "name": "chance_24m",
+     "description": "Estimated share of these topics that get an article here within 24 months; only for reliable languages.",
+     "type": null
+    },
+    {
+     "name": "chance_24m_low",
+     "description": "The estimate times the lowest observed / expected ratio of past replays (24 months).",
+     "type": null
+    },
+    {
+     "name": "chance_24m_high",
+     "description": "The estimate times the highest observed / expected ratio of past replays (24 months).",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "gold_coverage_eval",
+   "layer": "gold",
+   "namespace": "babel-lag",
+   "physical": "data/lake/gold/gold_coverage_eval (release data-gold gold_coverage_eval.parquet)",
+   "description": "Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language, tier and family.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "slice",
+     "description": "All languages, a size tier, a language family, or one wiki.",
+     "type": null
+    },
+    {
+     "name": "method",
+     "description": "model, km_all (Kaplan-Meier, all history) or km_recent (Kaplan-Meier, last 24 months).",
+     "type": null
+    },
+    {
+     "name": "topics_waiting",
+     "description": "Topic and language pairs without an article at the test cutoff.",
+     "type": null
+    },
+    {
+     "name": "covered_24m",
+     "description": "Of those, pairs covered within 24 months.",
+     "type": null
+    },
+    {
+     "name": "brier",
+     "description": "Integrated Brier score over 6, 12, 18 and 24 months (lower is better).",
+     "type": null
+    },
+    {
+     "name": "brier_gain",
+     "description": "Baselines only: this method's Brier score minus the model's (above 0: the model is better).",
+     "type": null
+    },
+    {
+     "name": "brier_gain_low",
+     "description": "Lower end of the 95% interval of brier_gain (items resampled).",
+     "type": null
+    },
+    {
+     "name": "brier_gain_high",
+     "description": "Upper end of the 95% interval of brier_gain (items resampled).",
+     "type": null
+    },
+    {
+     "name": "observed_12m",
+     "description": "Share of waiting topics that were covered within 12 months.",
+     "type": null
+    },
+    {
+     "name": "expected_12m",
+     "description": "Share the method expected within 12 months.",
+     "type": null
+    },
+    {
+     "name": "concordance_12m",
+     "description": "Chance that a topic covered within 12 months was ranked above one that was not (0.5 is guessing).",
+     "type": null
+    },
+    {
+     "name": "observed_24m",
+     "description": "Share of waiting topics that were covered within 24 months.",
+     "type": null
+    },
+    {
+     "name": "expected_24m",
+     "description": "Share the method expected within 24 months.",
+     "type": null
+    },
+    {
+     "name": "concordance_24m",
+     "description": "Chance that a topic covered within 24 months was ranked above one that was not (0.5 is guessing).",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of one wiki.",
+     "type": null
+    },
+    {
+     "name": "test_cutoff",
+     "description": "Month the predictions were made from (YYYY-MM).",
+     "type": null
+    }
+   ]
+  },
+  {
+   "name": "export_coverage_eval",
+   "layer": "export",
+   "namespace": "babel-lag-export",
+   "physical": "export/v1/coverage_eval.json",
+   "description": "Time to coverage: the backtest from October 2023, model against Kaplan-Meier, by language, tier and family.",
+   "owner": "babel-lag",
+   "domain": "knowledge-spread",
+   "classification": "public-aggregate",
+   "freshness_sla": "monthly",
+   "columns": [
+    {
+     "name": "slice",
+     "description": "All languages, a size tier, a language family, or one wiki.",
+     "type": null
+    },
+    {
+     "name": "method",
+     "description": "model, km_all (Kaplan-Meier, all history) or km_recent (Kaplan-Meier, last 24 months).",
+     "type": null
+    },
+    {
+     "name": "topics_waiting",
+     "description": "Topic and language pairs without an article at the test cutoff.",
+     "type": null
+    },
+    {
+     "name": "covered_24m",
+     "description": "Of those, pairs covered within 24 months.",
+     "type": null
+    },
+    {
+     "name": "brier",
+     "description": "Integrated Brier score over 6, 12, 18 and 24 months (lower is better).",
+     "type": null
+    },
+    {
+     "name": "brier_gain",
+     "description": "Baselines only: this method's Brier score minus the model's (above 0: the model is better).",
+     "type": null
+    },
+    {
+     "name": "brier_gain_low",
+     "description": "Lower end of the 95% interval of brier_gain (items resampled).",
+     "type": null
+    },
+    {
+     "name": "brier_gain_high",
+     "description": "Upper end of the 95% interval of brier_gain (items resampled).",
+     "type": null
+    },
+    {
+     "name": "observed_12m",
+     "description": "Share of waiting topics that were covered within 12 months.",
+     "type": null
+    },
+    {
+     "name": "expected_12m",
+     "description": "Share the method expected within 12 months.",
+     "type": null
+    },
+    {
+     "name": "concordance_12m",
+     "description": "Chance that a topic covered within 12 months was ranked above one that was not (0.5 is guessing).",
+     "type": null
+    },
+    {
+     "name": "observed_24m",
+     "description": "Share of waiting topics that were covered within 24 months.",
+     "type": null
+    },
+    {
+     "name": "expected_24m",
+     "description": "Share the method expected within 24 months.",
+     "type": null
+    },
+    {
+     "name": "concordance_24m",
+     "description": "Chance that a topic covered within 24 months was ranked above one that was not (0.5 is guessing).",
+     "type": null
+    },
+    {
+     "name": "status",
+     "description": "Result of the pass marks fixed beforehand: reliable or not reliable. Only on rows of one wiki.",
+     "type": null
+    },
+    {
+     "name": "test_cutoff",
+     "description": "Month the predictions were made from (YYYY-MM).",
+     "type": null
+    }
+   ]
   },
   {
    "name": "mart_language_index",

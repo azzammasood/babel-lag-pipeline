@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "coverage_eval row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slice",
+    "method",
+    "topics_waiting",
+    "covered_24m",
+    "brier",
+    "brier_gain",
+    "brier_gain_low",
+    "brier_gain_high",
+    "observed_12m",
+    "expected_12m",
+    "concordance_12m",
+    "observed_24m",
+    "expected_24m",
+    "concordance_24m",
+    "status",
+    "test_cutoff"
+  ],
+  "properties": {
+    "slice": {
+      "type": "string"
+    },
+    "method": {
+      "enum": [
+        "model",
+        "km_all",
+        "km_recent"
+      ]
+    },
+    "topics_waiting": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "covered_24m": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "brier": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "brier_gain": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "brier_gain_low": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "brier_gain_high": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "observed_12m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "expected_12m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "concordance_12m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "observed_24m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "expected_24m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "concordance_24m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "reliable",
+        "not reliable",
+        null
+      ]
+    },
+    "test_cutoff": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    }
+  }
+}

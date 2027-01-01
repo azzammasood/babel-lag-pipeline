@@ -1,0 +1,103 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: babel-lag-gold-coverage-estimates
+name: gold_coverage_estimates
+version: 1.0.0
+status: active
+domain: knowledge-spread
+dataProduct: babel-lag
+description:
+  purpose: 'Time to coverage: estimated chance that waiting topics reach each language within 12 and 24
+    months, by how many languages have them. Statistical estimates, not forecasts of what a community
+    will do.'
+  usage: Aggregates for the Babel Lag site and method; never per-editor analysis.
+  limitations: Wikipedia only; milestone 2 covers a 20-language slice (ADR-007).
+team:
+- username: babel-lag
+  role: owner
+servers:
+- server: local
+  type: local
+  format: delta
+  path: data/lake/gold/gold_coverage_estimates
+schema:
+- name: gold_coverage_estimates
+  physicalName: gold_coverage_estimates
+  physicalType: table
+  logicalType: object
+  description: 'Time to coverage: estimated chance that waiting topics reach each language within 12 and
+    24 months, by how many languages have them. Statistical estimates, not forecasts of what a community
+    will do.'
+  tags:
+  - gold
+  - public-aggregate
+  properties:
+  - name: wiki
+    logicalType: string
+    physicalType: string
+    description: Language edition (wiki database name).
+    classification: public
+  - name: languages_band
+    logicalType: string
+    physicalType: string
+    description: How many Wikipedias have the topic now.
+    classification: public
+  - name: topics_waiting
+    logicalType: string
+    physicalType: string
+    description: Topics in this band without an article in this language.
+    classification: public
+  - name: status
+    logicalType: string
+    physicalType: string
+    description: 'Result of the pass marks fixed beforehand: reliable or not reliable.'
+    classification: public
+  - name: snapshot
+    logicalType: string
+    physicalType: string
+    description: Last month of history used (YYYY-MM).
+    classification: public
+  - name: chance_12m
+    logicalType: string
+    physicalType: string
+    description: Estimated share of these topics that get an article here within 12 months; only for reliable
+      languages.
+    classification: public
+  - name: chance_12m_low
+    logicalType: string
+    physicalType: string
+    description: The estimate times the lowest observed / expected ratio of past replays (12 months).
+    classification: public
+  - name: chance_12m_high
+    logicalType: string
+    physicalType: string
+    description: The estimate times the highest observed / expected ratio of past replays (12 months).
+    classification: public
+  - name: chance_24m
+    logicalType: string
+    physicalType: string
+    description: Estimated share of these topics that get an article here within 24 months; only for reliable
+      languages.
+    classification: public
+  - name: chance_24m_low
+    logicalType: string
+    physicalType: string
+    description: The estimate times the lowest observed / expected ratio of past replays (24 months).
+    classification: public
+  - name: chance_24m_high
+    logicalType: string
+    physicalType: string
+    description: The estimate times the highest observed / expected ratio of past replays (24 months).
+    classification: public
+slaProperties:
+- property: frequency
+  value: 44640
+  unit: m
+tags:
+- babel-lag
+- gold
+customProperties:
+- property: license
+  value: CC0 (Wikimedia)
+- property: containsPersonalData
+  value: 'false'
