@@ -85,7 +85,13 @@ jobs:
           gh release view site-data --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create site-data --repo "$GITHUB_REPOSITORY" --prerelease \
               --title "site data" --notes "Versioned JSON exports for the Babel Lag site."
-          gh release upload site-data data/export/v1/*.json --repo "$GITHUB_REPOSITORY" --clobber
+          # GitHub sometimes answers HTTP 500 halfway, which leaves an export missing: try again
+          for wait in 15 45 90 0; do
+            gh release upload site-data data/export/v1/*.json --repo "$GITHUB_REPOSITORY" --clobber \
+              && exit 0
+            echo "::warning::upload failed; next try in ${wait} s"; sleep "$wait"
+          done
+          exit 1
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always()
         with:

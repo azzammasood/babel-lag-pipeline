@@ -89,6 +89,7 @@ def test_links_end_to_end(tmp_path):
     assert right >= 0.95 * len(listed) and len(listed) > 150
     assert ("swwiki", titles[895] + "a") not in listed  # linked since: no longer missing
     assert not any(t.startswith("Redirect") for _, t in listed)
+    assert len({(w, item) for (w, _), item in listed.items()}) == len(listed)
     taken = {(r["wiki"], r["item_id"]) for r in november}
     assert not any((w, item) in taken for (w, _), item in listed.items())
     for name in ("link_languages", "link_candidates", "link_eval"):  # what publish will export

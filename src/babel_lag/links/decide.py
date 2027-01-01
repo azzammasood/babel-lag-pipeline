@@ -255,6 +255,11 @@ def decide(out: Path = OUT, gold: Path | None = None) -> dict[str, Any]:
     now_linked = np.zeros(size, bool)
     now_linked[list(answers["later"])] = True
     qs = np.flatnonzero(chosen & ~now_linked)
+    # an item can take one article per language: the best-scored claim stays
+    claims: dict[tuple[str, int], int] = {}
+    for q in sorted(qs, key=lambda q: (-score[q], q)):
+        claims.setdefault((wiki[q], int(item[row[q]])), q)
+    qs = np.array(sorted(claims.values()), dtype=int)
     accepted = pa.table({
         "wiki": wiki[qs], "page_title": queries["page_title"].take(qs),
         "created_at": queries["created_at"].take(qs), "item_id": item[row[qs]],
