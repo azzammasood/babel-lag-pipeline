@@ -84,7 +84,7 @@ def names(texts: list[str], topics: np.ndarray, theme: np.ndarray, k: int) -> li
         score = np.where(share >= WORD_SHARE, share * np.log(np.maximum(share, 1e-9) / every), 0.0)
         ranked = [str(vocab[i]) for i in np.argsort(-score, kind="stable")[:8] if score[i] > 0]
         name = next((n for m in range(3, 9) if (n := ", ".join(ranked[:m])) not in out), "")
-        out.append(name or f"theme {c + 1}")
+        out.append(name or "mixed, no common words")
     return out
 
 
@@ -146,16 +146,13 @@ def _gold(con: Any, x: np.ndarray, texts: list[str], topics: np.ndarray, theme: 
     con.execute("CREATE TABLE placed AS SELECT t.*, o.theme_id, o.far FROM topics t "
                 "JOIN of_text o USING (text_id)")  # fmt: skip
     gold.mkdir(parents=True, exist_ok=True)
-    # examples: of the 200 topics nearest the centre, the three most viewed
+    # examples: the three topics nearest the centre, whatever their views
     con.execute(f"""
         COPY (
-          WITH near AS (
-            SELECT *, row_number() OVER (PARTITION BY theme_id ORDER BY far, item_id) AS r
-            FROM placed
-          ), top AS (
+          WITH top AS (
             SELECT theme_id, title,
-                   row_number() OVER (PARTITION BY theme_id ORDER BY views DESC, item_id) AS v
-            FROM near WHERE r <= 200
+                   row_number() OVER (PARTITION BY theme_id ORDER BY far, item_id) AS v
+            FROM placed
           )
           SELECT i.theme_id, i.theme, i.stability, i.stable, n.topics, n.views,
                  e.examples, tot.topics_all, tot.topics_described,

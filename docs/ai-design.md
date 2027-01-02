@@ -202,5 +202,8 @@ $0, no API. Models are pinned by revision and SHA-256; outputs cached as Parquet
 hash, input hash). A separate workflow, never the publish chain.
 
 ## Changes after results
+- 2027-01-02, feature 3: example topics are the three nearest a theme's centre, no longer the most
+  viewed of the nearest 200, which favoured sensational articles. A theme without a common word is
+  called "mixed, no common words". Themes, counts and measures did not change.
 - 2027-01-01, feature 1: when two articles of a language claim one item, only the better-scored one
   is listed (4 of 3,225 listed suggestions removed). Test results did not change.
